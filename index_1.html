@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LUX LAB · 원소로 전구 만들기">
+<meta property="og:description" content="원소를 조합해 에디슨 전구부터 LED 전구까지 완성하는 고등학교 통합과학 퍼즐 게임 · 2026 광성 SW 축제 출품작">
+<title>LUX LAB · 원소로 전구 만들기</title>
+<meta name="description" content="기본 원소를 조합해 화합물을 만들고 제한 시간 안에 전구를 완성하는 고등학교 통합과학·화학 교육용 퍼즐 게임">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f6c46a' d='M12 2a7 7 0 0 0-4.2 12.6c.7.5 1.2 1.3 1.2 2.2V17h6v-.2c0-.9.5-1.7 1.2-2.2A7 7 0 0 0 12 2z'/%3E%3Crect x='9' y='18' width='6' height='2' rx='1' fill='%23c89a4e'/%3E%3Crect x='9.6' y='20.6' width='4.8' height='1.6' rx='.8' fill='%23a87a34'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : 거칠고 자신감 있는 포스터, 크레용으로 그린 실험 노트
+   IDEA   : 검은 도화지 위에 노란 크레용과 흰 분필로 그린 과학 포스터
+   PICTURE: 크레용 질감 필터를 입힌 손그림 전구·분자 모형, 분필 낙서 배경
+   COLOUR : 먹색 #0a0a0a · 포스터 노랑 #f5e400 · 분필 흰색 #f4f1e8 (원소 색만 예외)
+   TYPE   : Permanent Marker(로고·숫자) + Gaegu(제목·손글씨) + IBM Plex Sans KR(본문), 모두 무료 공개 폰트 */
+:root{
+  --ink:#0a0a0a; --ink2:#141414; --yel:#f5e400; --chalk:#f4f1e8; --muted:#a3a197; --dim:#55544e;
+  --red:#ff4d3d; --green:#8cf28c; --cyan:#86d9ff; --violet:#cfa9ff; --accent:#f5e400;
+  --r1:255px 18px 225px 18px / 18px 225px 18px 255px;
+  --r2:18px 255px 18px 225px / 225px 18px 255px 18px;
+  --r3:14px 5px 16px 6px / 6px 16px 5px 14px;
+  --r4:34px 10px 30px 12px / 12px 30px 10px 34px;
+  --marker:"Black Han Sans","Jua",sans-serif;
+  --hand:"Jua","IBM Plex Sans KR",sans-serif;
+  --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+body[data-mode="bronze"]{--accent:#ffab2e}
+body[data-mode="silver"]{--accent:#f4f1e8}
+body[data-mode="gold"]{--accent:#f5e400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--chalk);font:15px/1.55 var(--sans);overflow-x:clip;
+  background:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+canvas.layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}
+#fx{z-index:950}
+#app{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px dashed var(--yel);outline-offset:3px}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex}
+.muted{color:var(--muted)}
+.ico{width:18px;height:18px;flex-shrink:0}
+.pic{width:34px;height:34px;display:block;overflow:visible}
+::selection{background:var(--yel);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:2.5px solid var(--chalk);background:var(--ink);
+  border-radius:var(--r4);padding:8px 16px;cursor:pointer;font:700 16px var(--hand);transition:transform .12s,box-shadow .15s,background .15s,color .15s}
+.btn:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:4px 4px 0 var(--yel)}
+.btn:active{transform:translate(1px,1px);box-shadow:none}
+.btn.primary{background:var(--yel);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--chalk);font-size:18px}
+.btn.primary:hover{box-shadow:7px 7px 0 var(--chalk)}
+.btn.ghost{border-style:dashed}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:15px}
+.btn.icon{width:44px;padding:0}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;transform:none}
+.btn[aria-pressed="false"] .on,.btn[aria-pressed="true"] .off{display:none}
+
+.panel,.mode-card,.hint-banner,.modal-card{background:var(--ink2);border:2.5px solid var(--chalk)}
+
+/* ---------- 시작 화면 ---------- */
+.hero{text-align:center;padding:30px 16px 0}
+.hero-stage{position:relative;width:230px;height:230px;margin:0 auto}
+.rays{display:none}
+.orbits{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orbits ellipse{fill:none;stroke:var(--chalk);stroke-width:2.2;opacity:.55}
+.orbits .e{transform-origin:110px 110px}
+.orbits .e1{animation:spin 11s linear infinite}
+.orbits .e2{animation:spin 15s linear infinite reverse}
+.orbits .e3{animation:spin 19s linear infinite}
+.orbits circle{fill:var(--yel)}
+#heroBulb{position:absolute;left:50%;top:50%;width:118px;transform:translate(-50%,-50%) rotate(-6deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{margin:10px 0 0;font:400 clamp(54px,10vw,96px)/1 var(--marker);color:var(--yel);transform:rotate(-3deg);letter-spacing:.02em;text-shadow:5px 5px 0 #000}
+.hero .tagline{margin:14px 0 0;font:700 clamp(20px,3vw,26px)/1.35 var(--hand);color:var(--chalk);text-wrap:balance}
+.hero .tagline b{color:var(--yel)!important;text-decoration:underline wavy var(--yel);text-underline-offset:6px}
+.hero .sub{margin:4px 0 0;color:var(--muted);font:400 17px var(--hand)}
+.formula-strip{display:flex;justify-content:center;gap:4px 22px;flex-wrap:wrap;margin-top:14px;font:400 18px var(--hand);color:rgba(244,241,232,.45)}
+.formula-strip span:nth-child(odd){transform:rotate(-2deg)}.formula-strip span:nth-child(even){transform:rotate(2deg)}
+
+.mode-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;max-width:1140px;width:100%;margin:34px auto 0;padding:0 18px}
+@media (max-width:900px){.mode-cards{grid-template-columns:minmax(0,1fr);max-width:540px}}
+.mode-card{position:relative;border-radius:var(--r1);padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,box-shadow .2s}
+.mode-card:nth-child(2){border-radius:var(--r2)}
+.mode-card:hover{transform:translate(-3px,-3px) rotate(-.5deg);box-shadow:8px 8px 0 var(--mc)}
+.mode-card:hover .bulb{--lit:1}
+.mode-card:hover .bulb .glass{fill:var(--bf)}
+.mode-card:hover .bulb .fil,.mode-card:hover .bulb .stem{stroke:var(--ink)}
+.mode-card:hover .bulb .ray{opacity:1}
+.m-bronze{--mc:#ffab2e}.m-silver{--mc:#f4f1e8}.m-gold{--mc:#f5e400}
+.mc-top{display:flex;gap:14px;align-items:center}
+.seal{width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font:400 22px var(--marker);color:var(--ink);background:var(--mc);
+  border-radius:58% 42% 55% 45% / 45% 55% 45% 55%;transform:rotate(-8deg)}
+.mode-card h2{margin:0;font:700 28px/1.1 var(--hand);color:var(--chalk)}
+.mode-card .diff{font:400 16px var(--hand);color:var(--muted);margin-top:2px}
+.mode-card .diff b{color:var(--mc)}
+.mc-bulb{display:flex;justify-content:center;padding:6px 0}
+.mc-bulb .bulb{width:78px}
+.mode-card h3{margin:0;font:700 22px/1.25 var(--hand);color:var(--mc)}
+.mode-card p{margin:0;font-size:14px;color:#cfccc0;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:400 15px var(--marker);border:2px solid var(--dim);border-radius:var(--r3);padding:0 9px;color:var(--yel)}
+.records{font:400 16px var(--hand);color:var(--muted);border-top:2px dashed var(--dim);padding-top:8px}
+.records ol{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:0}
+.records li{display:flex;gap:10px;font-variant-numeric:tabular-nums;color:var(--chalk)}
+.records li b{font:400 16px var(--marker);color:var(--yel);min-width:1.6em}
+.records li span:last-child{margin-left:auto;color:var(--muted)}
+.mc-btns{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.mc-btns .btn{flex:1}
+.start-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:30px 16px 34px}
+
+/* ---------- 게임 상단 ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));
+  background:var(--ink);border-bottom:2.5px solid var(--chalk)}
+.logo{display:inline-flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;padding:2px;user-select:none;-webkit-user-select:none;
+  font:400 25px var(--marker);color:var(--yel);transform:rotate(-2deg)}
+.logo .ico{width:26px;height:26px}
+.mode-badge{display:inline-flex;align-items:center;gap:7px;font:700 16px var(--hand);border:2px solid var(--accent);color:var(--accent);border-radius:var(--r4);padding:2px 12px}
+.mode-badge i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.timer{margin-left:auto;display:flex;flex-direction:column;align-items:center;min-width:132px;padding:2px 16px 4px;border-radius:var(--r3);background:var(--ink);border:2.5px solid var(--yel);transition:background .2s}
+.t-label{font:700 14px var(--hand);color:var(--muted)}
+.t-val{font:400 clamp(32px,5vw,46px)/1 var(--marker);font-variant-numeric:tabular-nums;color:var(--yel)}
+.timer.danger{background:var(--red);border-color:var(--chalk);animation:buzz .5s steps(2) infinite}
+.timer.danger .t-val,.timer.danger .t-label{color:var(--ink)}
+.timer.paused{border-style:dashed;opacity:.7}
+.timer.practice .t-val{font-size:clamp(24px,4vw,32px)}
+@keyframes buzz{0%{transform:rotate(-2deg) scale(1.03)}100%{transform:rotate(2deg) scale(1.06)}}
+.top-actions{display:flex;gap:8px}
+@media (max-width:760px){
+  .topbar{padding:8px 12px}
+  .top-actions{order:5;width:100%}
+  .top-actions .btn{flex:1;padding:4px 6px;font-size:15px;min-height:40px}
+  .top-actions .btn.icon{flex:0 0 44px}
+  .timer{min-width:104px;padding:2px 10px}
+  .mode-badge{order:4;font-size:14px}
+  .hide-m{display:none}
+}
+
+/* ---------- 실험 노트 (힌트) ---------- */
+.hint-banner{margin:14px 16px 0;padding:12px 16px;border-radius:var(--r2);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:15px;line-height:1.55}
+.lamp{width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--chalk);border:2px dashed var(--dim);border-radius:50%}
+.lamp .ico{width:24px;height:24px}
+.lv1 .lamp{border:2px solid var(--yel);color:var(--yel)}
+.lv2 .lamp{background:rgba(245,228,0,.35);border:2px solid var(--yel);color:var(--ink)}
+.lv3 .lamp{background:var(--ink);border:2px solid var(--ink);color:var(--yel)}
+.hint-banner.lv3{background:var(--yel);color:var(--ink);border-color:var(--ink);box-shadow:5px 5px 0 var(--chalk)}
+.hint-banner.lv3 .lbl,.hint-banner.lv3 small,.hint-banner.lv3 .h-steps{color:#3b3800}
+.hint-banner.lv3 .goal,.hint-banner.lv3 .formula{color:var(--ink)}
+.hint-banner .h-text{flex:1;min-width:200px}
+.hint-banner .lbl{font:700 15px var(--hand);color:var(--muted)}
+.hint-banner small{display:block;color:var(--muted)}
+.goal{display:block;font:700 28px/1.1 var(--hand);color:var(--yel)}
+.hl{margin-top:3px}
+.htag{display:inline-block;font:700 14px var(--hand);padding:0 9px;margin-right:8px;border-radius:var(--r3);background:var(--chalk);color:var(--ink)}
+.lv2 .htag{background:var(--violet)}
+.htag.key{background:var(--ink);color:var(--yel)}
+.hint-banner.flash{animation:wob .6s}
+@keyframes wob{0%,100%{transform:none}25%{transform:rotate(-1deg) scale(1.01)}75%{transform:rotate(1deg) scale(1.01)}}
+.formula{font:700 18px var(--hand);color:var(--yel)}
+.h-steps{display:flex;gap:10px;font:700 14px var(--hand);color:var(--muted);align-items:center}
+.h-steps span{display:inline-flex;align-items:center;gap:4px}
+.h-steps i{width:10px;height:10px;border-radius:50%;border:2px solid var(--dim)}
+.h-steps .on i{background:var(--yel);border-color:var(--yel)}
+.hint-banner.lv3 .h-steps .on i{background:var(--ink);border-color:var(--ink)}
+
+/* ---------- 메인 ---------- */
+.game-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:18px 16px;max-width:1220px;width:100%;margin:0 auto}
+@media (max-width:860px){.game-main{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 12px}.hint-banner{margin:12px 12px 0}}
+.panel{border-radius:var(--r1);padding:16px 18px}
+.inventory.panel{border-radius:var(--r2)}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;font:700 28px/1 var(--hand);color:var(--yel)}
+.panel-title>span{display:inline-flex;align-items:center;gap:8px}
+.panel-title .ico{width:24px;height:24px;color:var(--yel)}
+.panel-title small{font:400 16px var(--hand);color:var(--muted)}
+.reactor{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:22px 8px;border-radius:var(--r3);border:2px dashed var(--dim);background:var(--ink)}
+.slot,.result{position:relative;width:clamp(78px,21vw,100px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.slot{border:2.5px dashed var(--chalk);cursor:pointer;color:var(--chalk);font:400 26px var(--marker);background:transparent;transition:transform .15s,background .15s}
+.slot.filled{border-style:solid;border-color:var(--accent);border-radius:52% 48% 50% 50% / 48% 52% 48% 52%}
+.slot.over{background:rgba(245,228,0,.18);border-color:var(--yel);transform:scale(1.08) rotate(-4deg)}
+.slot .tile,.result .tile{width:86%;height:86%;border-radius:50%;aspect-ratio:auto;border:0;background:transparent;padding:4px;pointer-events:none;box-shadow:none}
+.slot .tile::before,.result .tile::before,.slot .tile .num,.result .tile .num{display:none}
+.slot .tile .sym{font-size:28px}
+.slot .tile .pic,.result .tile .pic{width:30px;height:30px}
+.slot .tile .nm,.result .tile .nm{font-size:13px}
+.op{font:400 30px var(--marker);color:var(--yel)}
+.result{border:2.5px solid var(--dim);font:400 32px var(--marker);color:var(--dim);background:transparent}
+.result.ok{border-color:var(--green);animation:pop .4s}
+.result.again{border-color:var(--cyan)}
+.result.fail{border-color:var(--red);color:var(--red);animation:pop .3s}
+.result.win{border:3px solid var(--yel);box-shadow:0 0 0 6px var(--ink),0 0 0 9px var(--yel)}
+.result .bulb{width:64%}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+.bench-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{font:700 17px var(--hand);color:var(--muted)}
+.stat b{font:400 26px var(--marker);color:var(--yel)}
+.progress{margin-top:12px}
+.progress-text{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 16px var(--hand);color:var(--muted);margin-bottom:6px}
+.progress-text>span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--chalk)}
+.progress-text .pic{width:24px;height:24px}
+.bar{height:14px;border:2px solid var(--chalk);border-radius:var(--r3);overflow:hidden;background:var(--ink)}
+.bar>div{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--yel) 0 8px,#d9c900 8px 12px);transition:width .5s}
+.sub-h{display:flex;align-items:center;gap:8px;margin:16px 0 6px;font:700 17px var(--hand);color:var(--chalk)}
+.sub-h::after{content:"";flex:1;border-top:2px dashed var(--dim)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:280px;overflow:auto;font-size:14px}
+.log li{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1.5px dashed #2c2c28}
+.log .pic{width:22px;height:22px}
+.log li b{font:700 18px var(--hand);color:var(--chalk)}
+.log li small{color:var(--muted)}
+.log .no{font:400 13px var(--marker);color:var(--muted);min-width:18px;text-align:right}
+.log .mk{flex-shrink:0;width:16px;height:16px;border:2px solid var(--dim);border-radius:4px 6px 3px 5px;position:relative}
+.log li.done{opacity:.8}
+.log li.done .mk{border-color:var(--yel)}
+.log li.done .mk::after{content:"";position:absolute;left:3px;top:-4px;width:6px;height:12px;border:solid var(--yel);border-width:0 3px 3px 0;transform:rotate(40deg)}
+.log li.now{background:var(--yel);color:var(--ink);border-radius:var(--r3);border-bottom-color:transparent;transform:rotate(-.6deg)}
+.log li.now b{color:var(--ink)}.log li.now small,.log li.now .no{color:#3b3800}
+.log li.now .mk{border-color:var(--ink);animation:wob 1s infinite}
+.log li.todo{color:var(--dim)}
+.log li.todo .no{color:var(--dim)}
+@media (max-width:860px){.log{max-height:160px}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+@media (max-width:860px){
+  .inventory{max-height:58vh;overflow:auto;overscroll-behavior:contain}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+}
+.empty-note{grid-column:1/-1;margin:2px 0;font:400 17px var(--hand);color:var(--muted)}
+
+/* 원소 카드 */
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;aspect-ratio:1/1.08;padding:6px 4px 9px;overflow:hidden;
+  border-radius:var(--r3);border:2px solid var(--chalk);background:var(--ink);cursor:grab;text-align:center;color:var(--chalk);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .12s,box-shadow .12s}
+.grid .tile:nth-child(3n+2){border-radius:6px 15px 5px 14px / 14px 5px 15px 6px}
+.grid .tile:nth-child(3n){border-radius:10px 6px 13px 8px / 8px 12px 6px 14px}
+.tile::before{content:"";position:absolute;left:12%;right:12%;bottom:4px;height:4px;border-radius:3px 1px 4px 2px;background:var(--gc,var(--yel))}
+button.tile:hover{transform:translate(-2px,-2px) rotate(-2deg);box-shadow:4px 4px 0 var(--yel)}
+.tile:active{cursor:grabbing}
+.tile .num{position:absolute;top:3px;left:6px;font:700 13px var(--hand);color:var(--muted)}
+.tile .key{position:absolute;top:3px;right:6px;font:700 12px var(--hand);color:var(--dim)}
+@media (hover:none){.tile .key{display:none}}
+.tile .sym{font:400 30px/1 var(--marker);color:var(--yel)}
+.tile .nm{font:700 14px/1.1 var(--hand);color:var(--muted);word-break:keep-all}
+.tile .fm{font:700 14px/1.1 var(--hand);word-break:break-all;color:var(--yel)}
+.tile.g-nonmetal{--gc:#86d9ff}.tile.g-metalloid{--gc:#8cf28c}.tile.g-metal{--gc:#ffab2e}.tile.g-noble{--gc:#cfa9ff}
+.tile.g-energy{--gc:var(--ink);background:var(--yel);border-color:var(--yel)}
+.tile.g-energy .sym{color:var(--ink)}
+.tile.g-energy .nm,.tile.g-energy .num,.tile.g-energy .key{color:#3b3800}
+.tile.cp{--gc:var(--chalk)}
+.tile.new::after{content:"NEW!";position:absolute;top:2px;right:3px;background:var(--yel);color:var(--ink);font:400 10px var(--marker);padding:0 4px;transform:rotate(8deg)}
+.tile.final{border-color:var(--yel);box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--yel)}
+
+/* 그림 */
+.pic .ln{fill:none;stroke:var(--yel);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pic .ln2{fill:none;stroke:var(--chalk);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.pic .bd{stroke:var(--chalk);stroke-width:1.8;stroke-linecap:round}
+.pic .at{stroke:#000;stroke-width:1}
+.pic .hi{fill:#fff;opacity:.5}
+.pic .gl{fill:none;stroke:var(--chalk);stroke-width:1.9}
+
+#ghost{position:fixed;left:0;top:0;width:84px;height:90px;pointer-events:none;z-index:999;display:none;transform:translate(-50%,-60%) scale(1.12) rotate(-6deg)}
+#ghost .tile{width:100%;height:100%;border-color:var(--yel);box-shadow:5px 5px 0 var(--yel)}
+body.dragging{cursor:grabbing}
+
+.cheat{position:fixed;top:110px;left:12px;z-index:40;background:var(--ink);border:2.5px dashed var(--yel);border-radius:var(--r3);padding:12px;display:flex;flex-direction:column;gap:8px}
+.cheat[hidden]{display:none}
+.cheat .c-title{font:700 16px var(--hand);color:var(--yel)}
+
+.shake{animation:shake .45s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(5px)}30%,50%,70%{transform:translateX(-9px)}40%,60%{transform:translateX(9px)}}
+
+/* ---------- 알림 ---------- */
+#toasts{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;flex-direction:column;gap:10px;width:min(540px,calc(100% - 24px));pointer-events:none}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:var(--r4);background:var(--ink);border:2.5px solid var(--chalk);box-shadow:5px 5px 0 var(--tc,var(--chalk));font-size:15px;line-height:1.5;animation:tin .25s}
+.toast .t-ic{flex-shrink:0;width:24px;height:24px;color:var(--tc,var(--cyan))}
+.toast.ok{--tc:var(--green)}
+.toast.info{--tc:var(--cyan)}
+.toast.err{--tc:var(--red);border-color:var(--red)}
+.toast.hint{--tc:var(--yel);border-color:var(--yel)}
+.toast.disc{background:var(--yel);color:var(--ink);border-color:var(--ink);--tc:var(--chalk);align-items:center}
+.toast.disc .pic{width:46px;height:46px;flex-shrink:0;background:var(--ink);border-radius:50% 45% 52% 48%;padding:5px}
+.toast.disc b{font:700 22px var(--hand)}
+.toast.disc .f{font:400 15px var(--marker);margin-left:8px}
+.toast.disc small{display:block;font-size:13.5px;color:#2b2900}
+.toast.out{opacity:0;transform:translateY(8px) rotate(2deg);transition:.3s}
+@keyframes tin{from{opacity:0;transform:translateY(12px) rotate(-3deg)}to{opacity:1;transform:none}}
+@media (max-width:760px){#toasts{top:calc(158px + env(safe-area-inset-top));bottom:auto}.toast{font-size:14px;padding:8px 12px}.toast.disc .pic{width:38px;height:38px}.toast.disc b{font-size:19px}}
+
+/* ---------- 모달 ---------- */
+.modal{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal-card{width:min(660px,100%);max-height:92vh;max-height:92dvh;overflow:auto;border-radius:var(--r3);padding:20px;animation:pop .3s;background:var(--ink);box-shadow:8px 8px 0 var(--yel)}
+.modal-card h2{margin:0 0 8px;font:700 32px/1.15 var(--hand);color:var(--yel)}
+.modal-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.modal-actions .btn{flex:1;min-width:150px}
+.center{text-align:center}
+.fail-bulb{display:flex;justify-content:center}
+.fail-bulb .bulb{width:86px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;border:2px dashed var(--dim);border-radius:var(--r3);padding:10px 12px;line-height:1.55}
+.steps li b{font:700 19px var(--hand);color:var(--chalk)}
+.steps .n{flex-shrink:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font:400 17px var(--marker);color:var(--ink);background:var(--yel);border-radius:55% 45% 50% 50% / 45% 55% 45% 55%}
+.kbd{display:inline-block;font:400 13px var(--marker);padding:0 6px;border:2px solid var(--chalk);border-radius:4px;color:var(--yel)}
+
+.seg{display:inline-flex;gap:6px;margin:4px 0 6px}
+.seg button{border:2px solid var(--chalk);background:none;padding:4px 14px;border-radius:var(--r4);cursor:pointer;font:700 17px var(--hand);color:var(--chalk)}
+.seg button[aria-selected="true"]{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+.cx-sec{margin:14px 0 6px;font:700 18px var(--hand);color:var(--chalk)}
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.cx-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:var(--r3);border:2px solid var(--chalk);background:var(--ink);cursor:pointer;text-align:center}
+.cx-card:hover{transform:rotate(-2deg);box-shadow:4px 4px 0 var(--yel)}
+.cx-card .sym{font:400 28px var(--marker);color:var(--yel)}
+.cx-card b{font:700 16px var(--hand);word-break:keep-all}
+.cx-card small{font-size:12px;color:var(--muted)}
+.cx-card.locked{border-style:dashed;border-color:var(--dim);cursor:default}
+.cx-card.locked .q{font:400 28px var(--marker);color:var(--dim)}
+.cx-card.locked b{color:var(--dim)}
+.lessons{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.lessons li{padding:10px 12px;border-radius:var(--r3);border:2px solid var(--red);font-size:14.5px;line-height:1.6}
+.lessons li small{display:block;color:var(--red);font:700 15px var(--hand)}
+.cx-detail{text-align:center}
+.cx-detail .pic{width:90px;height:90px;margin:0 auto}
+.cx-detail .bulb{width:96px;margin:0 auto}
+.cx-detail .big{font:400 70px var(--marker);color:var(--yel)}
+.cx-detail h3{margin:6px 0 2px;font:700 32px var(--hand);color:var(--chalk)}
+.cx-detail .f{font:400 20px var(--marker);color:var(--yel)}
+.cx-detail ul{text-align:left;line-height:1.7;border:2px dashed var(--dim);border-radius:var(--r3);padding:12px 12px 12px 30px;margin:14px 0}
+.cx-how{font:700 16px var(--hand);color:var(--muted)}
+
+/* 결과 보고서: 노란 포스터 종이 */
+.report{background:var(--yel);color:var(--ink);border-radius:var(--r3);padding:18px;position:relative;transform:rotate(-.6deg)}
+.report-head{display:flex;justify-content:space-between;gap:8px;font:700 15px var(--hand);border-bottom:3px solid var(--ink);padding-bottom:4px}
+.report h2{margin:12px 0 2px;font:700 30px/1.15 var(--hand);color:var(--ink);padding-right:96px}
+.report .sub{font-size:13.5px;color:#2b2900;padding-right:96px}
+.report-body{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.bulbbox{background:var(--ink);border-radius:52% 48% 46% 54% / 44% 50% 50% 56%;padding:12px 14px}
+.report table{width:100%;border-collapse:collapse;font-size:14.5px}
+.report td{padding:5px 2px;border-bottom:2px dashed rgba(0,0,0,.35)}
+.report td:last-child{text-align:right;font:400 17px var(--marker);white-space:nowrap}
+.stamp{position:absolute;right:14px;top:30px;width:84px;height:84px;border-radius:50%;border:4px solid var(--sc);color:var(--sc);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);animation:stamp .5s .2s both}
+.stamp b{font:400 40px/1 var(--marker)}
+.stamp small{font:700 14px var(--hand)}
+@keyframes stamp{from{transform:rotate(-14deg) scale(2.4);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.report-card{display:flex;gap:12px;align-items:center;margin-top:14px;border:3px solid var(--ink);border-radius:var(--r4);padding:10px 12px;background:#fffbd0}
+.report-card .pic{width:50px;height:50px;flex-shrink:0;background:var(--ink);border-radius:50% 45% 52% 48%;padding:6px}
+.report-card b{font:700 19px var(--hand)}
+.report-card p{margin:2px 0 0;font-size:13.5px;line-height:1.55}
+.report .conclusion{margin-top:12px;font-size:13.5px;line-height:1.6}
+.report .conclusion b{font:700 17px var(--hand)}
+.rank{display:inline-block;margin-left:6px;font:700 13px var(--hand);color:var(--yel);background:var(--ink);padding:0 8px;transform:rotate(-3deg)}
+.modal-card .grade-note{font-size:12.5px;color:var(--muted);margin:14px 0 0;text-align:center}
+@media (max-width:520px){.report-body{grid-template-columns:62px minmax(0,1fr);gap:8px}.bulbbox{padding:6px}.stamp{width:64px;height:64px;top:30px}.stamp b{font-size:28px}.report h2,.report .sub{padding-right:70px}.report td:first-child{white-space:nowrap}.report table{font-size:13px}}
+
+/* 크레용 전구 */
+.bulb{display:block;width:100%;height:auto;overflow:visible;--bf:#f5e400}
+.bulb.k-bronze{--bf:#ffab2e}.bulb.k-gold{--bf:#fff7b0}
+.bulb .glass{fill:none;stroke:var(--chalk);stroke-width:4.5;stroke-linejoin:round;transition:fill .3s}
+.bulb .fil{fill:none;stroke:#bdb9ad;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.bulb .stem{stroke:#77746b;stroke-width:2.4;stroke-linecap:round}
+.bulb .chip{fill:var(--ink);stroke:var(--chalk);stroke-width:2.5}
+.bulb .base{fill:var(--ink);stroke:var(--chalk);stroke-width:3}
+.bulb .tip{fill:var(--chalk)}
+.bulb .ray{stroke:var(--chalk);stroke-width:4.5;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.bulb .spark{fill:var(--yel);opacity:0}
+.bulb.lit .glass{fill:var(--bf)}
+.bulb.lit .fil,.bulb.lit .stem{stroke:var(--ink)}
+.bulb.lit .ray{opacity:1;animation:rayb 1.2s steps(2) infinite}
+.bulb.lit .spark{opacity:1;animation:rayb 1.6s steps(2) infinite reverse}
+.bulb.broken .fil{stroke:#6d6a61;stroke-dasharray:6 5}
+@keyframes rayb{0%{opacity:1}50%{opacity:.55}}
+
+.btn{white-space:nowrap}
+.cx-card .pic{width:46px;height:46px}
+@media (max-width:760px){.top-actions{gap:6px}.top-actions .btn{gap:4px;font-size:15px}.top-actions .ico{width:16px;height:16px}}
+@media (max-width:520px){.panel-title{flex-wrap:wrap;row-gap:2px}.panel-title small{flex-basis:100%;font-size:15px}.report-head{flex-wrap:wrap}}
+/* ---- 차분하게: 기울기·장식 줄이고 글자 크기 정돈 ---- */
+body{font-synthesis-weight:none}
+body::before{opacity:.045}
+.hero h1{transform:none;text-shadow:none;letter-spacing:.04em;font-size:clamp(48px,9vw,82px)}
+.hero .tagline{font-size:clamp(19px,2.6vw,23px)}
+.hero .tagline b{text-decoration:none;border-bottom:3px solid var(--yel)}
+.hero .sub{font-size:15px}
+.formula-strip{font-size:15px;color:rgba(244,241,232,.35)}
+.formula-strip span{transform:none!important}
+#heroBulb{transform:translate(-50%,-50%)}
+.orbits .e{animation:none!important}
+.orbits ellipse{opacity:.22;stroke-width:1.6}
+.logo{transform:none;font-size:23px}
+.btn{font-size:15px}
+.btn.primary{font-size:16px}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn.ghost{border-style:solid;border-color:var(--dim)}
+.mode-card,.mode-card:nth-child(2),.panel,.inventory.panel,.hint-banner{border-radius:20px 8px 20px 8px / 8px 20px 8px 20px}
+.mode-card:hover{transform:translate(-3px,-3px)}
+.mode-card h2{font-size:24px}
+.mode-card .diff,.records{font-size:14px}
+.mode-card h3{font-size:19px}
+.chips span{font-size:13px;border-width:1.5px}
+.records{border-top:1.5px solid #2a2a26}
+.records li b{font-size:14px}
+.seal{transform:none;border-radius:50%;font-size:19px}
+.mode-badge{font-size:14px}
+.t-label{font-size:12px}
+.goal{font-size:24px}
+.hint-banner .lbl{font-size:13px}
+.htag{font-size:12px;padding:1px 8px}
+.formula{font-size:16px}
+.h-steps{font-size:12.5px}
+.panel-title{font-size:24px}
+.panel-title small{font-size:13px;font-family:var(--sans)}
+.reactor{border:1.5px solid #2a2a26}
+.slot.over{transform:scale(1.06)}
+.stat{font-size:15px}.stat b{font-size:24px}
+.progress-text{font-size:14px}
+.sub-h{font-size:15px}
+.sub-h::after{border-top:1.5px solid #2a2a26}
+.log li{border-bottom:1px solid #1f1f1c}
+.log li b{font-size:15px}
+.log li.now{transform:none}
+.grid .tile,.grid .tile:nth-child(3n+2),.grid .tile:nth-child(3n){border-radius:10px}
+button.tile:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--yel)}
+.tile .nm,.tile .fm{font-size:12.5px}
+.tile .num,.tile .key{font-size:11px}
+.tile.new::after{transform:none;font-size:9px}
+.empty-note{font-size:15px}
+.toast.disc b{font-size:18px}
+.modal-card h2{font-size:28px}
+.steps li{border:1.5px solid #2a2a26}
+.steps li b{font-size:16px}
+.kbd{font-size:12px}
+.seg button{font-size:15px}
+.cx-sec{font-size:15px}
+.cx-card:hover{transform:none}
+.cx-card b{font-size:14px}
+.cx-detail h3{font-size:28px}
+.cx-detail ul{border:1.5px solid #2a2a26}
+.cx-how{font-size:14px}
+.lessons li small{font-size:13px}
+.report{transform:none}
+.report-head{font-size:13px}
+.report h2{font-size:25px}
+.report td:last-child{font-size:16px}
+.report-card b{font-size:16px}
+.report .conclusion b{font-size:15px}
+.rank{transform:none;font-size:12px}
+.stamp small{font-size:12px}
+footer{font-size:14px;border-top:1.5px solid #2a2a26}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}100%{transform:none}}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.toast.out{transform:translateY(8px)}
+.bulb .fin{stroke:var(--chalk);stroke-width:2.4;stroke-linecap:round}
+.bulb .dome{fill:none;stroke:var(--chalk);stroke-width:4.5}
+.bulb .body{fill:var(--ink);stroke:var(--chalk);stroke-width:4.5;stroke-linejoin:round}
+.bulb .mount{fill:none;stroke:#77746b;stroke-width:2.2}
+.bulb .led{fill:var(--ink);stroke:var(--chalk);stroke-width:2}
+.bulb.lit .dome{fill:var(--bf)}
+.bulb.lit .mount{stroke:var(--ink)}
+.bulb.lit .led{fill:#fff;stroke:var(--ink)}
+footer{position:relative;z-index:1;text-align:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));font:700 16px var(--hand);color:var(--muted);border-top:2.5px dashed var(--dim);background:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <filter id="crL" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.55" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter>
+  <filter id="crS" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="2" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.6" result="gm"/><feComposite in="d" in2="gm" operator="in"/></filter>
+</defs></svg>
+<canvas id="bg" class="layer" aria-hidden="true"></canvas>
+<div id="app">
+  <!-- ===== 시작 화면 ===== -->
+  <section id="screen-start" class="screen active" aria-label="미션 선택">
+    <div class="hero">
+      <div class="hero-stage" aria-hidden="true">
+        <div class="rays"></div>
+        <svg class="orbits" viewBox="0 0 220 220"><g filter="url(#crL)">
+          <g class="e e1"><g transform="rotate(-28 110 110)"><ellipse cx="110" cy="110" rx="106" ry="33"/><circle cx="216" cy="110" r="3.2"/></g></g>
+          <g class="e e2"><g transform="rotate(32 110 110)"><ellipse cx="110" cy="110" rx="100" ry="29"/><circle cx="10" cy="110" r="2.8"/></g></g>
+          <g class="e e3"><g transform="rotate(90 110 110)"><ellipse cx="110" cy="110" rx="92" ry="25"/><circle cx="202" cy="110" r="2.6"/></g></g>
+        </g></svg>
+        <div id="heroBulb"></div>
+      </div>
+      <h1>LUX LAB</h1>
+      <p class="tagline">원소를 조합해서, 제한 시간 안에 <b>빛</b>을 완성하세요</p>
+      <p class="sub">고등학교 통합과학 · 화학 퍼즐 게임</p>
+      <div class="formula-strip" aria-hidden="true"><span>O + O → O₂</span><span>Si + O₂ → SiO₂</span><span>W · 3,422 °C</span><span>p ┃ n → hν</span></div>
+    </div>
+    <div class="mode-cards" id="modeCards"></div>
+    <div class="start-actions">
+      <button class="btn" data-act="codex"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg>과학 도감</button>
+      <button class="btn" data-act="how"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.4M12 17h.01"/></svg>게임 방법</button>
+      <button class="btn" data-act="fullscreen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체 화면</button>
+      <button class="btn sound-btn" data-act="sound" aria-pressed="true"><span class="on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span class="off"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6"/></svg></span><span class="lbl">효과음 켜짐</span></button>
+    </div>
+  </section>
+
+  <!-- ===== 게임 화면 ===== -->
+  <section id="screen-game" class="screen" aria-label="실험 화면">
+    <header class="topbar">
+      <button class="logo" id="logo" aria-label="LUX LAB"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g filter="url(#crS)"><path fill="#f5e400" d="M12 2a7 7 0 0 0-4.2 12.6c.7.5 1.2 1.3 1.2 2.2V17h6v-.2c0-.9.5-1.7 1.2-2.2A7 7 0 0 0 12 2z"/><rect x="9" y="18" width="6" height="1.8" rx=".9" fill="#f4f1e8"/><rect x="9.6" y="20.4" width="4.8" height="1.6" rx=".8" fill="#f4f1e8"/></g></svg>LUX LAB</button>
+      <span class="mode-badge" id="modeBadge"></span>
+      <div class="timer" id="timer" role="timer"><span class="t-label" id="timerLabel">남은 시간</span><span class="t-val" id="timerVal">0:00</span></div>
+      <div class="top-actions">
+        <button class="btn" id="btnHint">힌트</button>
+        <button class="btn" data-act="codex"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/></svg>도감</button>
+        <button class="btn" data-act="toStart"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>모드<span class="hide-m"> 변경</span></button>
+        <button class="btn icon sound-btn" data-act="sound" aria-pressed="true" aria-label="효과음"><span class="on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span class="off"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6"/></svg></span></button>
+      </div>
+    </header>
+    <div class="hint-banner" id="hintBanner" aria-live="polite"></div>
+    <main class="game-main">
+      <section class="panel bench" aria-label="실험대">
+        <h2 class="panel-title"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9V3M7.2 14h9.6"/></svg>실험대</span><small>재료를 끌어 놓거나 눌러서 넣어요</small></h2>
+        <div class="reactor">
+          <button class="slot" data-slot="0" aria-label="재료 A 칸">A</button>
+          <span class="op" aria-hidden="true">+</span>
+          <button class="slot" data-slot="1" aria-label="재료 B 칸">B</button>
+          <span class="op" aria-hidden="true">→</span>
+          <div class="result" id="resultBox" aria-live="polite">?</div>
+        </div>
+        <div class="bench-row">
+          <span class="stat">총 시도 <b id="attempts">0</b>회</span>
+          <button class="btn sm ghost" id="btnClear">실험대 비우기</button>
+        </div>
+        <div class="progress">
+          <div class="progress-text"><span id="goalText">목표</span><span id="progText">0/0</span></div>
+          <div class="bar"><div id="progBar"></div></div>
+        </div>
+        <div class="sub-h">제작 순서 · 위에서부터 차례대로</div>
+        <ol class="log" id="log"></ol>
+      </section>
+      <section class="panel inventory" aria-label="재료함">
+        <h2 class="panel-title"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>재료함</span><small id="invCount"></small></h2>
+        <div class="sub-h" style="margin-top:0">기초 원소 · 에너지원</div>
+        <div class="grid" id="invElements"></div>
+        <div class="sub-h">발견한 물질 · 몇 번이든 다시 쓸 수 있어요</div>
+        <div class="grid" id="invFound"></div>
+      </section>
+    </main>
+    <div class="cheat" id="cheat" hidden>
+      <span class="c-title">시연용 패널</span>
+      <button class="btn sm primary" data-act="cheatNear">현재 모드 전구 완성 직전 세팅</button>
+      <button class="btn sm" data-act="cheatPause" id="btnPause">타이머 일시정지</button>
+      <button class="btn sm ghost" data-act="cheatClose">닫기</button>
+    </div>
+  </section>
+
+  <footer>2026 광성 SW 축제 출품작 | 개발 도구: Claude Code 활용</footer>
+</div>
+
+<div id="toasts" aria-live="assertive"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-card" id="modalCard"></div></div>
+<div id="ghost" aria-hidden="true"></div>
+<canvas id="fx" class="layer" aria-hidden="true"></canvas>
+<script>
+'use strict';
+/* LUX LAB — 원소로 전구 만들기 · 순수 HTML/CSS/Vanilla JS · 외부 이미지·음원 없음 · 개인정보 수집·저장 없음 */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* ---------- 1. 물질 데이터 (고등학생 눈높이) ---------- */
+const ITEMS = {
+  H:  {name:'수소', f:'H',  num:1,  g:'nonmetal', cat:'element', desc:['원자 번호 1번, 가장 가벼운 원소.','두 개가 짝을 지어 수소 기체(H₂)가 돼요.']},
+  B:  {name:'붕소', f:'B',  num:5,  g:'metalloid', cat:'element', desc:['원자 번호 5번, 바깥 전자가 3개.','규소에 조금 넣으면 전자 빈자리(+)가 생겨요 → p형 반도체.']},
+  C:  {name:'탄소', f:'C',  num:6,  g:'nonmetal', cat:'element', desc:['원자 번호 6번, 숯과 다이아몬드의 성분.','다른 물질의 산소를 빼앗는 데(환원) 자주 쓰여요.']},
+  O:  {name:'산소', f:'O',  num:8,  g:'nonmetal', cat:'element', desc:['원자 번호 8번, 공기의 약 21%.','다른 물질과 잘 결합해요(산화). 뜨거운 금속은 산소를 만나면 녹슬고 끊어져요.']},
+  Si: {name:'규소', f:'Si', num:14, g:'metalloid', cat:'element', desc:['원자 번호 14번, 반도체의 대표 원소.','모래와 유리의 주성분이에요.']},
+  P:  {name:'인',   f:'P',  num:15, g:'nonmetal', cat:'element', desc:['원자 번호 15번, 바깥 전자가 5개.','규소에 조금 넣으면 남는 전자(−)가 생겨요 → n형 반도체.']},
+  Ar: {name:'아르곤', f:'Ar', num:18, g:'noble', cat:'element', desc:['원자 번호 18번, 18족 비활성 기체.','바깥 전자가 꽉 차 있어 다른 물질과 거의 반응하지 않아요.']},
+  Cu: {name:'구리', f:'Cu', num:29, g:'metal', cat:'element', desc:['원자 번호 29번, 붉은색 금속.','전기와 열이 아주 잘 통해 전선에 쓰여요.']},
+  W:  {name:'텅스텐', f:'W', num:74, g:'metal', cat:'element', desc:['원자 번호 74번, 녹는점 3,422°C.','금속 중 녹는점이 가장 높아 뜨겁게 달궈도 녹지 않아요.']},
+  E:  {name:'전류', f:'⚡', g:'energy', cat:'element', desc:['전기가 흐르는 것, 이 게임의 에너지원.','열을 내거나(가열) 기계를 돌릴 때 사용해요.']},
+
+  // 공통
+  o2:   {name:'산소 기체', f:'O₂', icon:'🫧', desc:['O + O → O₂','산소 원자 2개가 전자를 함께 쓰며(공유 결합) 만든 분자예요.']},
+  h2:   {name:'수소 기체', f:'H₂', icon:'🎈', desc:['H + H → H₂','가장 가벼운 기체로, 산소와 만나면 물이 돼요.']},
+  sio2: {name:'모래', f:'SiO₂', icon:'🏖️', desc:['Si + O₂ → SiO₂','모래와 석영의 주성분으로, 유리의 원료예요.']},
+  glass:{name:'유리', f:'SiO₂', icon:'🔮', desc:['모래(SiO₂)를 아주 뜨겁게 녹였다가 식혀서 만들어요.','투명하고 공기가 통하지 않아 전구 껍질로 딱이에요.']},
+  cuwire:{name:'구리 전선', f:'Cu', icon:'〰️', desc:['구리를 가늘고 길게 뽑아 만든 선','금속 속 자유 전자가 움직여서 전기가 잘 통해요.']},
+
+  // 브론즈
+  h2o:   {name:'물', f:'H₂O', icon:'💧', desc:['2H₂ + O₂ → 2H₂O','식물이 자라는 데 꼭 필요해요.']},
+  co2:   {name:'이산화 탄소', f:'CO₂', icon:'💨', desc:['C + O₂ → CO₂','식물이 광합성할 때 사용하는 기체예요.']},
+  bamboo:{name:'대나무', f:'식물 섬유', icon:'🎋', desc:['이산화 탄소 + 물 → (광합성) → 식물','대나무 섬유는 탄소·수소·산소로 이루어져 있어요.']},
+  cfil:  {name:'숯 필라멘트', f:'C', icon:'➰', desc:['대나무를 산소 없이 구우면 탄소(숯)만 남아요.','숯은 전기가 통하고, 아주 뜨거워져도 잘 녹지 않아요.']},
+  vacc:  {name:'진공 탄소 전구', f:'C + 진공', icon:'⚪', desc:['필라멘트를 유리에 넣고 공기를 빼서 막아요.','산소가 없으니 뜨거워진 숯 필라멘트가 타지 않아요.']},
+  bulb_c:{name:'에디슨 탄소 전구', f:'완성!', icon:'💡', final:'bronze', desc:['전류 → 필라멘트가 뜨거워짐 → 빛 (1879년, 에디슨)','전기 에너지가 열에너지와 빛에너지로 바뀌어요.']},
+
+  // 실버
+  wfil:     {name:'텅스텐 필라멘트', f:'W', icon:'🌀', desc:['텅스텐을 가늘게 뽑아 꼬불꼬불 감은 선','녹는점이 3,422°C라 2,500°C로 달궈져도 녹지 않아요.']},
+  electrode:{name:'전선 단 필라멘트', f:'W + Cu', icon:'🔌', desc:['필라멘트 양 끝에 구리 전선을 연결했어요.','전기가 전선 → 필라멘트 → 전선으로 흘러요.']},
+  openbulb: {name:'공기 든 전구', f:'W + 유리', icon:'🫙', desc:['필라멘트를 유리 안에 넣었어요.','아직 안에 산소가 있어서 불을 켜면 필라멘트가 끊어져요.']},
+  pump:     {name:'전동 펌프', f:'모터', icon:'⚙️', desc:['구리 코일에 전류가 흐르면 전동기(모터)가 돌아가요.','모터로 펌프를 돌려 전구 안의 공기를 빼낼 수 있어요.']},
+  vacw:     {name:'진공 전구', f:'공기 0', icon:'⬜', desc:['펌프로 전구 속 공기를 모두 뺐어요.','산소가 없어서 필라멘트가 산화되지 않아요.']},
+  arbulb:   {name:'아르곤 전구', f:'Ar', icon:'🟣', desc:['진공 전구에 아르곤 기체를 채웠어요.','반응하지 않는 아르곤이 필라멘트를 더 오래 보호해요.']},
+  cap:      {name:'전구 소켓', f:'Cu', icon:'🔩', desc:['구리를 나사 모양으로 만든 부품','전구를 돌려 끼우면 전기가 들어오는 연결 부분이에요.']},
+  wasm:     {name:'완성 전구(꺼짐)', f:'W + Ar', icon:'🔦', desc:['유리 + 필라멘트 + 아르곤 + 소켓','이제 전기만 연결하면 켜져요!']},
+  bulb_w:   {name:'텅스텐 백열전구', f:'완성!', icon:'💡', final:'silver', desc:['전류 → 텅스텐이 약 2,500°C로 달궈져 빛나요.','전기의 상당 부분이 열로 바뀌어서 전구가 뜨거워요.']},
+
+  // 골드
+  puresi:   {name:'순수한 규소', f:'Si', icon:'💎', desc:['SiO₂ + C → Si + CO₂ (산화·환원)','탄소가 모래의 산소를 빼앗아 규소만 남겨요.']},
+  wafer:    {name:'규소 웨이퍼', f:'Si 판', icon:'💿', desc:['순수한 규소를 결정으로 키워 얇게 자른 판','반도체 칩을 만드는 바탕판이에요.']},
+  ptype:    {name:'p형 반도체', f:'Si + B', icon:'🟥', desc:['규소에 붕소(B)를 아주 조금 넣었어요.','전자가 빈자리(양공, +)가 생겨 전기를 날라요.']},
+  ntype:    {name:'n형 반도체', f:'Si + P', icon:'🟦', desc:['규소에 인(P)을 아주 조금 넣었어요.','남는 전자(−)가 생겨 전기를 날라요.']},
+  pn:       {name:'p-n 접합', f:'p + n', icon:'🟪', desc:['p형과 n형 반도체를 붙인 구조(다이오드)','전류가 한쪽 방향으로만 흘러요.']},
+  ledchip:  {name:'LED 칩', f:'p-n + Cu', icon:'🔆', desc:['p-n 접합에 전선을 연결했어요.','전자(−)와 양공(+)이 만나면서 빛이 나와요.']},
+  ledlamp:  {name:'LED 램프', f:'칩 + 유리', icon:'🔅', desc:['LED 칩에 유리 덮개를 씌웠어요.','칩을 보호하고 빛을 고르게 퍼뜨려요.']},
+  heatsink: {name:'구리 방열판', f:'Cu', icon:'🟫', desc:['구리로 만든 넓은 판','열이 잘 통해서 LED의 열을 밖으로 빼내요.']},
+  ledmodule:{name:'LED 모듈', f:'램프 + 방열판', icon:'🔲', desc:['LED 램프를 방열판 위에 붙였어요.','열을 잘 식혀야 LED가 오래가요.']},
+  rectifier:{name:'전원 변환기', f:'교류 → 직류', icon:'🔁', desc:['p-n 접합은 전류를 한쪽으로만 흘려요.','이 성질로 콘센트의 교류를 LED가 쓰는 직류로 바꿔요.']},
+  ledasm:   {name:'완성 LED 전구(꺼짐)', f:'모듈 + 변환기', icon:'🔦', desc:['LED 모듈 + 전원 변환기','이제 전기만 연결하면 켜져요!']},
+  bulb_led: {name:'고효율 LED 전구', f:'완성!', icon:'💡', final:'gold', desc:['전기 에너지가 빛에너지로 바로 바뀌어요.','열이 적게 나서 백열전구보다 전기를 약 80% 아껴요. (실제 LED는 질화 갈륨 같은 반도체를 써요)']}
+};
+
+/* ---------- 2. 레시피 (순서 = 진행 순서, h1 = 성질 힌트, h2 = 원소 기호·역할 힌트) ---------- */
+const R = (a, b, r, h1, h2) => ({ a, b, r, h1, h2 });
+const R_O2 = R('O','O','o2','우리가 숨 쉴 때 필요한 기체를 만들어 보세요.','[O] 산소 원자 2개를 합쳐요.');
+const R_SIO2 = R('Si','o2','sio2','바닷가에 많고, 유리의 원료가 되는 것을 만들어 보세요.','[Si] 규소 + 산소 기체');
+const R_GLASS = R('sio2','E','glass','모래를 아주 뜨겁게 녹이면 투명한 이것이 돼요.','[⚡] 전류로 열을 내서 모래를 녹여요.');
+const R_CUWIRE = R('Cu','Cu','cuwire','전기가 잘 통하는 금속으로 선을 만들어요.','[Cu] 구리 2개를 합쳐요.');
+
+const MODES = {
+  bronze: {
+    medal:'🥉', name:'브론즈 모드', diff:'쉬움', limit:120000,
+    title:'1879 에디슨 초기 탄소 전구', principle:'대나무를 구워 만든 숯(탄소) 필라멘트를 공기 없는 유리 안에서 빛나게!',
+    elements:['H','O','C','Si','E'], final:'bulb_c',
+    recipes:[
+      R_O2,
+      R('H','H','h2','가장 가벼운 기체를 만들어 보세요.','[H] 수소 원자 2개를 합쳐요.'),
+      R('h2','o2','h2o','식물을 키우려면 이 액체가 필요해요.','[H₂] 수소 기체 + 산소 기체'),
+      R('C','o2','co2','식물이 광합성할 때 들이마시는 기체예요.','[C] 탄소 + 산소 기체'),
+      R('co2','h2o','bamboo','이산화 탄소와 물로 광합성을 하면 식물이 자라요.','[CO₂] 이산화 탄소 + 물'),
+      R('bamboo','E','cfil','대나무를 산소 없이 뜨겁게 구우면 숯(탄소)이 돼요.','[⚡] 전류로 열을 내서 대나무를 구워요.'),
+      R_SIO2, R_GLASS,
+      R('cfil','glass','vacc','필라멘트가 타지 않게 공기 없는 유리 안에 넣어요.','[유리] 숯 필라멘트 + 유리'),
+      R('vacc','E','bulb_c','이제 전기를 흘려 불을 켜 보세요!','[⚡] 전류를 흘려요.')
+    ]
+  },
+  silver: {
+    medal:'🥈', name:'실버 모드', diff:'보통', limit:180000,
+    title:'현대식 텅스텐 백열전구', principle:'녹지 않는 금속 텅스텐(W)과 반응하지 않는 기체 아르곤(Ar)으로 오래가는 전구!',
+    elements:['O','Si','W','Ar','Cu','E'], final:'bulb_w',
+    recipes:[
+      R_O2, R_SIO2, R_GLASS, R_CUWIRE,
+      R('W','E','wfil','뜨거워도 녹지 않는 금속을 가는 선으로 만들어요.','[W] 텅스텐 + 전류(열)'),
+      R('wfil','cuwire','electrode','필라멘트에 전기를 보내려면 선을 연결해야 해요.','[구리 전선] 필라멘트 + 전선'),
+      R('electrode','glass','openbulb','필라멘트를 투명한 껍질 안에 넣어요.','[유리] 전선 단 필라멘트 + 유리'),
+      R('cuwire','E','pump','구리 코일에 전류를 흘리면 빙글빙글 도는 기계가 생겨요.','[⚡] 구리 전선 + 전류 = 모터'),
+      R('openbulb','pump','vacw','전구 안의 공기(산소)를 빼내야 필라멘트가 끊어지지 않아요.','[전동 펌프] 로 공기를 빼요.'),
+      R('vacw','Ar','arbulb','다른 물질과 반응하지 않는 18족 기체로 전구를 채워요.','[Ar] 아르곤을 채워요.'),
+      R('Cu','cuwire','cap','전구를 돌려 끼우는 나사 모양 부품을 만들어요.','[Cu] 구리 + 구리 전선'),
+      R('arbulb','cap','wasm','전구에 소켓을 달아요.','[전구 소켓] 아르곤 전구 + 소켓'),
+      R('wasm','E','bulb_w','이제 전기를 흘려 불을 켜 보세요!','[⚡] 전류를 흘려요.')
+    ]
+  },
+  gold: {
+    medal:'🥇', name:'골드 모드', diff:'어려움', limit:240000,
+    title:'차세대 고효율 LED 전구', principle:'규소(Si)에 붕소(B)·인(P)을 넣은 반도체로 전기를 바로 빛으로!',
+    elements:['O','C','Si','B','P','Cu','E'], final:'bulb_led',
+    recipes:[
+      R_O2, R_SIO2,
+      R('sio2','C','puresi','모래(SiO₂)에서 산소를 떼어내면 규소만 남아요.','[C] 탄소가 모래의 산소를 가져가요.'),
+      R('puresi','E','wafer','규소를 녹여 결정으로 키우고 얇은 판으로 만들어요.','[⚡] 순수한 규소 + 전류(열)'),
+      R('wafer','B','ptype','바깥 전자가 3개인 원소를 넣으면 전자 빈자리(+)가 생겨요.','[B] 웨이퍼에 붕소를 넣어요.'),
+      R('wafer','P','ntype','바깥 전자가 5개인 원소를 넣으면 전자가 남아요(−).','[P] 웨이퍼에 인을 넣어요.'),
+      R('ptype','ntype','pn','+ 성질 반도체와 − 성질 반도체를 붙여요.','[p형 반도체] + n형 반도체'),
+      R_CUWIRE,
+      R('pn','cuwire','ledchip','p-n 접합에 전선을 연결하면 빛나는 칩이 돼요.','[구리 전선] p-n 접합에 연결'),
+      R('sio2','E','glass','칩을 보호할 투명한 덮개가 필요해요. 모래를 녹여 보세요.','[⚡] 모래 + 전류(열)'),
+      R('ledchip','glass','ledlamp','LED 칩에 투명한 덮개를 씌워요.','[유리] LED 칩 + 유리'),
+      R('Cu','cuwire','heatsink','LED의 열을 식혀 줄 금속판을 만들어요.','[Cu] 구리 + 구리 전선'),
+      R('ledlamp','heatsink','ledmodule','LED 램프를 열을 식히는 판 위에 붙여요.','[구리 방열판] LED 램프 + 방열판'),
+      R('pn','E','rectifier','p-n 접합은 전류를 한쪽으로만 흘려요. 이걸로 교류를 직류로 바꿔요.','[⚡] p-n 접합 + 전류'),
+      R('ledmodule','rectifier','ledasm','LED 모듈에 전원 변환기를 연결해요.','[전원 변환기] LED 모듈 + 변환기'),
+      R('ledasm','E','bulb_led','이제 전기를 흘려 불을 켜 보세요!','[⚡] 전류를 흘려요.')
+    ]
+  }
+};
+const key = (a, b) => [a, b].sort().join('+');
+for (const [id, m] of Object.entries(MODES)) {
+  m.id = id; m.map = {};
+  m.recipes.forEach(r => { m.map[key(r.a, r.b)] = r; });
+}
+
+/* ---------- 3. 과학적 오답 피드백 (쉬운 말) ---------- */
+const OX_W = '💥 뜨거운 텅스텐이 산소와 결합(산화)해서 끊어졌어요! 산소를 막아 줄 비활성 기체(Ar)가 필요해요.';
+const OX_W_AIR = '💥 공기 속에서 불을 켰더니 텅스텐이 산소와 만나 끊어졌어요! 유리 안의 공기를 빼고 아르곤(Ar)을 채우세요.';
+const DOPE = '⚠️ 먼저 규소를 깨끗한 얇은 판(웨이퍼)으로 만든 다음에 넣어야 해요.';
+const CU_OX = '🟤 구리가 산소와 만나 검게 녹슬었어요(산화). 전기가 잘 안 통해요.';
+const NO_O2 = '💥 전구 안에 산소를 넣으면 안 돼요! 필라멘트가 산화돼서 끊어져요.';
+const WRONG = {};
+[
+  ['cfil','o2','🔥 숯 필라멘트가 산소와 만나 타 버렸어요! 공기 없는 유리 안에 넣어야 해요.'],
+  ['cfil','E','🔥 공기 속에서 전기를 흘렸더니 필라멘트가 뜨거워져 타 버렸어요! 먼저 유리 안에 넣으세요.'],
+  ['bamboo','o2','🔥 대나무가 산소와 만나 활활 타 버렸어요. 숯을 만들려면 산소 없이 구워야 해요.'],
+  ['C','E','⚠️ 탄소 덩어리만으로는 가는 필라멘트를 만들 수 없어요. 식물(대나무)을 구워 보세요.'],
+  ['glass','E','⚠️ 유리는 전기가 통하지 않아요(부도체). 안에 필라멘트가 있어야 해요.'],
+  ['wfil','o2',OX_W], ['electrode','o2',OX_W],
+  ['wfil','E',OX_W_AIR], ['electrode','E',OX_W_AIR], ['openbulb','E',OX_W_AIR],
+  ['W','o2','🟨 텅스텐이 산소와 결합해 녹슬었어요(산화). 이러면 필라멘트로 쓸 수 없어요.'],
+  ['openbulb','Ar','⚠️ 전구 안에 아직 공기가 있어요. 먼저 펌프로 공기를 빼세요.'],
+  ['vacw','E','⚠️ 불은 켜졌지만 텅스텐이 조금씩 날아가 유리가 까맣게 변했어요. 아르곤(Ar)을 채우면 더 오래가요.'],
+  ['vacw','o2',NO_O2], ['openbulb','o2',NO_O2],
+  ['arbulb','E','⚠️ 전구를 끼울 소켓이 없어서 전기가 들어오지 않아요.'],
+  ['Ar','Ar','🛡️ 아르곤은 바깥 전자가 꽉 차 있어서(18족) 자기들끼리도 결합하지 않아요!'],
+  ['Cu','o2',CU_OX], ['cuwire','o2',CU_OX],
+  ['Si','E','⚠️ 규소는 자연에서 주로 모래(SiO₂) 상태로 있어요. 먼저 모래를 만들어 보세요.'],
+  ['wafer','E','⚠️ 순수한 규소는 전기가 잘 안 통해요. 붕소(B)나 인(P)을 조금 넣어 보세요.'],
+  ['ptype','ptype','⚠️ 같은 종류끼리는 붙여도 소용없어요. p형과 n형을 붙이세요.'],
+  ['ntype','ntype','⚠️ 같은 종류끼리는 붙여도 소용없어요. p형과 n형을 붙이세요.'],
+  ['B','P','⚠️ 붕소와 인은 서로 섞는 게 아니라 규소 웨이퍼에 넣어야 해요!'],
+  ['Si','B',DOPE], ['Si','P',DOPE], ['puresi','B',DOPE], ['puresi','P',DOPE], ['sio2','B',DOPE], ['sio2','P',DOPE],
+  ['ledchip','E','⚠️ 잠깐 빛났지만 보호 덮개가 없어서 금방 망가졌어요. 유리로 덮어 주세요.'],
+  ['ledlamp','E','🔥 LED가 너무 뜨거워졌어요! 열을 식혀 줄 구리 방열판이 필요해요.'],
+  ['ledmodule','E','⚡ 콘센트의 교류를 그대로 넣으면 LED가 깜빡이다 망가져요. 전원 변환기를 연결하세요.'],
+  ['C','o2','💨 이산화 탄소가 생겼지만 이번엔 필요 없어요. 탄소로 모래의 산소를 빼앗아 보세요.']
+].forEach(([a, b, m]) => { WRONG[key(a, b)] = m; });
+
+
+/* ---------- 그림: 분자 모형 + 실험 기구 (이모지 대신 직접 그린 SVG) ---------- */
+const ATOM_COLOR = { H: '#eef0f4', O: '#ff6f61', C: '#5d6372', Si: '#d9b26a', Cu: '#d9824a', W: '#8fa6c8', Ar: '#b99bff', B: '#f19a9a', P: '#f0a03c' };
+function mol(atoms, bonds) {
+  let s = '';
+  for (const [i, j, n] of bonds) {
+    const [x1, y1] = atoms[i], [x2, y2] = atoms[j];
+    if (n === 2) {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ox = -dy / L * 1.7, oy = dx / L * 1.7;
+      s += `<line class="bd" x1="${x1 + ox}" y1="${y1 + oy}" x2="${x2 + ox}" y2="${y2 + oy}"/><line class="bd" x1="${x1 - ox}" y1="${y1 - oy}" x2="${x2 - ox}" y2="${y2 - oy}"/>`;
+    } else s += `<line class="bd" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  for (const [x, y, el, r] of atoms)
+    s += `<circle class="at" cx="${x}" cy="${y}" r="${r}" fill="${ATOM_COLOR[el]}"/><circle class="hi" cx="${x - r * .35}" cy="${y - r * .38}" r="${r * .32}"/>`;
+  return s;
+}
+const BULB_PATH = 'M20 3.5c-7 0-12 5.3-12 11.8 0 4.6 2.6 7.4 4.8 10 1.3 1.6 2 3 2 4.6v1.6h10.4v-1.6c0-1.6.7-3 2-4.6 2.2-2.6 4.8-5.4 4.8-10C32 8.8 27 3.5 20 3.5z';
+const BASE = '<rect x="14.6" y="31.4" width="10.8" height="2.6" rx="1" fill="#0a0a0a" stroke="#f4f1e8" stroke-width="1.1"/><rect x="15.4" y="34.4" width="9.2" height="2.3" rx="1" fill="#0a0a0a" stroke="#f4f1e8" stroke-width="1.1"/><path d="M17.5 37.2h5l-1 1.9h-3z" fill="#f4f1e8"/>';
+const COIL = (y = 17, c = '#cfd9ee') => `<path fill="none" stroke="${c}" stroke-width="1.4" stroke-linejoin="round" d="M13 ${y} l1.75 -3.2 1.75 3.2 1.75 -3.2 1.75 3.2 1.75 -3.2 1.75 3.2 1.75 -3.2 1.75 3.2"/><path class="ln2" d="M13 ${y}v${30 - y}M27 ${y}v${30 - y}" style="stroke-width:.9;opacity:.7"/>`;
+const LOOP = (c = '#c98a4a', w = 1.8) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" d="M16 30V19c0-6.5 8-6.5 8 0v11"/>`;
+const GLOW = (c, cy = 17, r = 17) => `<defs><radialGradient id="__G__"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".3" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="${cy}" r="${r}" fill="url(#__G__)"/>`;
+const GLASS = (fill) => `<path class="gl" d="${BULB_PATH}" ${fill ? `style="fill:${fill}"` : ''}/><path d="M12.5 13c.8-3.6 3.3-6.2 6.4-7.1" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`;
+const EDISON = fill => `<path class="gl" d="M20 5.5c-5.6 0-9 7-9 13.5 0 5 2.4 8.2 4.3 10.6 1 1.3 1.4 2.4 1.4 3.4h6.6c0-1 .4-2.1 1.4-3.4 1.9-2.4 4.3-5.6 4.3-10.6C29 12.5 25.6 5.5 20 5.5z" ${fill ? `style="fill:${fill}"` : ''}/><path class="gl" d="M18.7 5.8l.6-3h1.4l.6 3" style="stroke-width:1.4"/>`;
+const HAIRPIN = c => `<path fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" d="M18.2 31V21c-.6-7 4.2-7 3.6 0v10"/>`;
+const EBASE = '<rect x="16.4" y="33" width="7.2" height="2.4" rx="1" fill="#0a0a0a" stroke="#f4f1e8" stroke-width="1.1"/><rect x="16.9" y="35.8" width="6.2" height="2.1" rx="1" fill="#0a0a0a" stroke="#f4f1e8" stroke-width="1.1"/><path d="M18.4 38.3h3.2l-.7 1.5h-1.8z" fill="#f4f1e8"/>';
+const PICS = {
+  o2: mol([[13, 20, 'O', 6.5], [27, 20, 'O', 6.5]], [[0, 1, 2]]),
+  h2: mol([[14, 20, 'H', 5.2], [26, 20, 'H', 5.2]], [[0, 1, 1]]),
+  h2o: mol([[20, 16, 'O', 7], [9.5, 26, 'H', 4.6], [30.5, 26, 'H', 4.6]], [[0, 1, 1], [0, 2, 1]]),
+  co2: mol([[7, 20, 'O', 5.4], [20, 20, 'C', 5.6], [33, 20, 'O', 5.4]], [[0, 1, 2], [1, 2, 2]]),
+  sio2: mol([[20, 20, 'Si', 6.2], [20, 6.5, 'O', 4.2], [7.5, 28, 'O', 4.2], [32.5, 28, 'O', 4.2], [28, 11, 'O', 3.4]], [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]]),
+  glass: GLASS(),
+  cuwire: `<path fill="none" stroke="#e08a4a" stroke-width="2.4" stroke-linecap="round" d="M4 25c5-11 9-11 12.5 0s8.5 11 12.5 0 5.5-6 7-6"/><path fill="none" stroke="#ffc49a" stroke-width=".8" stroke-linecap="round" d="M5 23.6c4.6-9.4 8.4-9.4 11.6-.4" opacity=".8"/><circle cx="4" cy="25" r="1.6" fill="#f3d08a"/><circle cx="36" cy="19" r="1.6" fill="#f3d08a"/>`,
+  bamboo: `<path fill="none" stroke="#8fcf7a" stroke-width="3.4" stroke-linecap="round" d="M17 37V5"/><path stroke="#5f9c4c" stroke-width="1.4" d="M15 28h4M15 19h4M15 11h4"/><path fill="none" stroke="#b8e3a4" stroke-width="2.4" stroke-linecap="round" d="M24 37V15"/><path stroke="#5f9c4c" stroke-width="1.2" d="M22.6 29h2.8M22.6 22h2.8"/><path fill="#8fcf7a" d="M19 11c5-4 10-4 14-2-4 3-9 4-14 2zM26 18c3-3 7-4 10-3-3 2.5-6.5 3.5-10 3z"/>`,
+  cfil: `<path fill="none" stroke="#1d1a17" stroke-width="3.6" stroke-linecap="round" d="M14 34V17c0-9 12-9 12 0v17"/><path fill="none" stroke="#6b5a48" stroke-width="1.2" stroke-linecap="round" d="M13.2 30V17.5c0-8 6-9.5 9.4-7.4"/><circle cx="14" cy="34" r="1.6" fill="#cfd9ee"/><circle cx="26" cy="34" r="1.6" fill="#cfd9ee"/>`,
+  vacc: EDISON() + HAIRPIN('#c9c5b8') + EBASE + `<circle cx="20" cy="10" r="1" fill="#cfd9ee" opacity=".5"/><path d="M9.5 15.5h2M28.5 15.5h2" stroke="#cfd9ee" stroke-width="1" opacity=".5"/>`,
+  bulb_c: EDISON('#ffab2e') + HAIRPIN('#0a0a0a') + EBASE,
+  wfil: `<path fill="none" stroke="#e6edf8" stroke-width="1.8" stroke-linejoin="round" d="M5 22l2.5-6 2.5 6 2.5-6 2.5 6 2.5-6 2.5 6 2.5-6 2.5 6 2.5-6 2.5 6 2.5-6 2.5 6"/><path fill="none" stroke="#8fa6c8" stroke-width=".9" d="M5 25h30" opacity=".5" stroke-dasharray="2 2"/>`,
+  electrode: `<path fill="none" stroke="#e6edf8" stroke-width="1.7" stroke-linejoin="round" d="M10 14l2.5-5 2.5 5 2.5-5 2.5 5 2.5-5 2.5 5 2.5-5 2.5 5"/><path fill="none" stroke="#e08a4a" stroke-width="2.2" stroke-linecap="round" d="M10 14v12c0 4-3 6-6 8M30 14v12c0 4 3 6 6 8"/>`,
+  openbulb: GLASS() + COIL() + BASE + `<g fill="#ff8e83" opacity=".85"><circle cx="11.5" cy="12" r="1.3"/><circle cx="28" cy="9.5" r="1.3"/><circle cx="26.5" cy="23" r="1.3"/><circle cx="12.5" cy="22" r="1.3"/></g>`,
+  pump: `<circle cx="20" cy="20" r="13" fill="rgba(120,150,210,.15)" stroke="#cfd9ee" stroke-width="1.5"/><circle cx="20" cy="20" r="9" fill="none" stroke="#e08a4a" stroke-width="2.2" stroke-dasharray="2.4 1.6"/><g fill="#f3d08a"><path d="M20 20l-2-7h4z"/><path d="M20 20l7.1 1.6-2 3.5z"/><path d="M20 20l-5.1 5.1-2-3.5z"/></g><circle cx="20" cy="20" r="2" fill="#1b1406" stroke="#f3d08a"/><path class="ln" d="M33 8l3-3M36 5v3.4M36 5h-3.4"/>`,
+  vacw: GLASS() + COIL() + BASE + `<ellipse cx="20" cy="14" rx="7.5" ry="5.5" fill="none" stroke="#93d8ff" stroke-width=".9" stroke-dasharray="1.6 2" opacity=".8"/>`,
+  arbulb: GLASS('rgba(185,155,255,.28)') + COIL() + BASE + `<text x="20" y="11.5" text-anchor="middle" font-size="6" font-family="serif" font-weight="700" fill="#e2d4ff">Ar</text>`,
+  cap: `<rect x="11" y="6" width="18" height="4" rx="2" fill="#e0b465"/><rect x="11.6" y="11.5" width="16.8" height="4" rx="2" fill="#d6a556"/><rect x="12.2" y="17" width="15.6" height="4" rx="2" fill="#c8963f"/><rect x="12.8" y="22.5" width="14.4" height="4" rx="2" fill="#b8873b"/><path d="M14 28h12l-2.6 4h-6.8z" fill="#15151b" stroke="#444" stroke-width=".6"/><ellipse cx="20" cy="34" rx="3.2" ry="1.8" fill="#d6a556"/><path d="M13 7.5h8" stroke="#fff5d6" stroke-width=".9" opacity=".7" stroke-linecap="round"/>`,
+  wasm: GLASS('rgba(185,155,255,.14)') + COIL() + BASE,
+  bulb_w: GLASS('#f5e400') + COIL(17, '#0a0a0a') + BASE,
+  puresi: `<path d="M20 4l12 8.5-4.5 21h-15L8 12.5z" fill="rgba(217,178,106,.28)" stroke="#e8c98a" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 12.5h24M20 4l-6 8.5 6 21 6-21z" fill="none" stroke="#e8c98a" stroke-width=".9" opacity=".75"/><path d="M15 8.5l2-1.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`,
+  wafer: `<defs><clipPath id="__G__"><circle cx="20" cy="20" r="14.5"/></clipPath></defs><circle cx="20" cy="20" r="15" fill="rgba(170,185,220,.25)" stroke="#d7e2f6" stroke-width="1.4"/><g clip-path="url(#__G__)" stroke="#93d8ff" stroke-width=".55" opacity=".7"><path d="M5 11h30M5 16h30M5 21h30M5 26h30M5 31h30M11 5v30M16 5v30M21 5v30M26 5v30M31 5v30"/></g><path d="M14 34.2h12" stroke="#0b2558" stroke-width="2.2"/><path d="M11 12a11 11 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>`,
+  ptype: `<rect x="6" y="6" width="28" height="28" rx="5" fill="rgba(255,111,97,.18)" stroke="#ff8a7a" stroke-width="1.4"/><g fill="none" stroke="#ffd1cb" stroke-width="1.2"><circle cx="13" cy="13" r="2.4"/><circle cx="27" cy="14" r="2.4"/><circle cx="19" cy="21" r="2.4"/><circle cx="12" cy="27" r="2.4"/><circle cx="27" cy="27" r="2.4"/></g><path d="M18 30.5h4M20 28.5v4" stroke="#ff8a7a" stroke-width="1.3"/>`,
+  ntype: `<rect x="6" y="6" width="28" height="28" rx="5" fill="rgba(110,170,255,.18)" stroke="#7fb4ff" stroke-width="1.4"/><g fill="#cfe2ff"><circle cx="13" cy="13" r="2.2"/><circle cx="27" cy="14" r="2.2"/><circle cx="19" cy="21" r="2.2"/><circle cx="12" cy="27" r="2.2"/><circle cx="27" cy="27" r="2.2"/></g><path d="M18 31h4" stroke="#7fb4ff" stroke-width="1.3"/>`,
+  pn: `<path d="M5 10a4 4 0 0 1 4-4h11v28H9a4 4 0 0 1-4-4z" fill="rgba(255,111,97,.22)" stroke="#ff8a7a" stroke-width="1.3"/><path d="M20 6h11a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H20z" fill="rgba(110,170,255,.22)" stroke="#7fb4ff" stroke-width="1.3"/><rect x="17.5" y="6" width="5" height="28" fill="rgba(255,255,255,.08)"/><g fill="none" stroke="#ffd1cb" stroke-width="1.1"><circle cx="11" cy="14" r="2"/><circle cx="12" cy="25" r="2"/></g><g fill="#cfe2ff"><circle cx="28" cy="15" r="1.9"/><circle cx="29" cy="25" r="1.9"/></g>`,
+  ledchip: `<path class="ln" d="M20 3v4M8.5 7.5l2.8 2.8M31.5 7.5l-2.8 2.8M4 18h4M32 18h4" style="stroke:#bfe8ff"/><rect x="11" y="12" width="18" height="13" rx="2.5" fill="rgba(110,170,255,.22)" stroke="#cfe2ff" stroke-width="1.3"/><path d="M11 18.5h18" stroke="#ff8a7a" stroke-width="1"/><path fill="none" stroke="#e08a4a" stroke-width="2" stroke-linecap="round" d="M15 25v11M25 25v11"/>`,
+  ledlamp: `<path d="M12 23v-8a8 8 0 0 1 16 0v8z" fill="rgba(200,230,255,.18)" stroke="#e3f1ff" stroke-width="1.4"/><rect x="10.5" y="23" width="19" height="3" rx="1" fill="#cfd9ee"/><rect x="16" y="15" width="8" height="6" rx="1.2" fill="rgba(110,170,255,.4)" stroke="#bfe8ff" stroke-width=".9"/><path fill="none" stroke="#e08a4a" stroke-width="1.9" stroke-linecap="round" d="M16 26v11M24 26v8"/><path d="M15 10.5a5.5 5.5 0 0 1 3.5-2.6" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  heatsink: `<rect x="5" y="27" width="30" height="5" rx="1.5" fill="#d9824a"/><g fill="#c07038"><rect x="7" y="9" width="3" height="18" rx="1"/><rect x="12.5" y="9" width="3" height="18" rx="1"/><rect x="18" y="9" width="3" height="18" rx="1"/><rect x="23.5" y="9" width="3" height="18" rx="1"/><rect x="29" y="9" width="3" height="18" rx="1"/></g><path d="M7.6 10v15M13.1 10v15M18.6 10v15M24.1 10v15M29.6 10v15" stroke="#ffc49a" stroke-width=".7" opacity=".7"/><path class="ln" d="M12 6c1-1.5 0-3 1-4.5M20 6c1-1.5 0-3 1-4.5M28 6c1-1.5 0-3 1-4.5" style="stroke:#ff9a8a;opacity:.7"/>`,
+  ledmodule: `<path d="M12 17v-4a8 8 0 0 1 16 0v4z" fill="rgba(200,230,255,.2)" stroke="#e3f1ff" stroke-width="1.3"/><rect x="8" y="17" width="24" height="3.5" rx="1" fill="#d9824a"/><g fill="#c07038"><rect x="9" y="21" width="2.6" height="13" rx=".8"/><rect x="14" y="21" width="2.6" height="13" rx=".8"/><rect x="19" y="21" width="2.6" height="13" rx=".8"/><rect x="24" y="21" width="2.6" height="13" rx=".8"/><rect x="28.4" y="21" width="2.6" height="13" rx=".8"/></g>`,
+  rectifier: `<path class="ln2" d="M3 14c2-6 4-6 6 0s4 6 6 0" style="stroke:#93d8ff;stroke-width:1.4"/><path class="ln" d="M3 30h8M29 30h8"/><path d="M14 23l9 7-9 7z" fill="#f3d08a"/><path d="M23.5 23v14" stroke="#f3d08a" stroke-width="2"/><path class="ln" d="M11 30h3M23.5 30H29"/><path class="ln2" d="M25 14h12" style="stroke:#7fe3b0;stroke-width:1.6"/><path class="ln" d="M17 14h4M19.5 11.5L21 14l-1.5 2.5" style="opacity:.8"/>`,
+  ledasm: `<path d="M8.5 17a11.5 11.5 0 0 1 23 0z" fill="rgba(240,245,255,.16)" stroke="#e3f1ff" stroke-width="1.3"/><path d="M8.5 17h23l-2.5 12H11z" fill="#dfe6f2" stroke="#9aa6bd" stroke-width=".8"/><path d="M12 20h16M12.6 23h14.8M13.2 26h13.6" stroke="#9aa6bd" stroke-width=".7"/>` + BASE,
+  bulb_led: `<path d="M8.5 17a11.5 11.5 0 0 1 23 0z" fill="#fff7b0" stroke="#f4f1e8" stroke-width="1.6"/><g fill="#fff" stroke="#0a0a0a" stroke-width=".5"><rect x="12" y="14" width="3" height="2.4"/><rect x="18.5" y="14" width="3" height="2.4"/><rect x="25" y="14" width="3" height="2.4"/></g><path d="M8.5 17h23l-2.5 12H11z" fill="#dfe6f2" stroke="#9aa6bd" stroke-width=".8"/><path d="M12 20h16M12.6 23h14.8M13.2 26h13.6" stroke="#9aa6bd" stroke-width=".7"/>` + BASE
+};
+let picN = 0;
+function pic(id) {
+  const body = PICS[id];
+  if (!body) return '';
+  return `<svg class="pic" viewBox="0 0 40 40" aria-hidden="true"><g filter="url(#crS)">${body.replace(/__G__/g, 'pg' + (++picN))}</g></svg>`;
+}
+function wrongMsg(a, b) {
+  const k = key(a, b);
+  if (WRONG[k]) return WRONG[k];
+  if (a === 'Ar' || b === 'Ar') return '아르곤은 바깥 전자가 꽉 찬 18족 비활성 기체라 거의 반응하지 않아요. 이 성질 덕분에 전구 속을 채우는 데 쓰여요.';
+  if (ITEMS[a].final || ITEMS[b].final) return '전구는 이미 완성됐어요! 더 조합할 필요가 없어요.';
+  if (a === b) return '같은 물질끼리 모으기만 해서는 새로운 화학 결합이 생기지 않아요.';
+  const pool = ['반응이 일어나지 않았어요. 두 물질의 성질을 다시 떠올려 보세요.', '아무 변화가 없어요. 막혔다면 힌트를 활용해 보세요!', '이 조합은 이번 전구를 만드는 과정과 관련이 없어요.'];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+const clean = s => String(s).replace(/^[\p{Extended_Pictographic}☀-➿️‍\s]+/u, '');
+
+/* ---------- 4. 저장하지 않음 (부스에서 여러 명이 번갈아 체험) ---------- */
+const K = { save: 'luxlab_save_v2', codex: 'luxlab_codex_v2', best: 'luxlab_best_v2', rec: 'luxlab_records_v2', les: 'luxlab_lessons_v2', snd: 'luxlab_sound_v2', tut: 'luxlab_tutorial_v2' };
+// 부스에서 여러 명이 번갈아 하므로 아무것도 저장하지 않음. 예전 버전이 남긴 저장 데이터도 지움.
+try { Object.keys(localStorage).filter(k => k.startsWith('luxlab_')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+function load(k, d) { return d; }
+function store() {}
+let save = load(K.save, { modes: {} });
+if (!save || typeof save !== 'object' || !save.modes) save = { modes: {} };
+// 예전 버전 저장 데이터에 지금은 없는 물질이 있으면 그 기록은 버림
+for (const [m, r] of Object.entries(save.modes)) if (!MODES[m] || !Array.isArray(r.found) || r.found.some(id => !ITEMS[id])) delete save.modes[m];
+let codex = new Set(codexList()); // 도감은 처음부터 전부 공개
+let records = load(K.rec, {});
+let lessons = new Set(load(K.les, []).filter(k => WRONG[k]));
+const persist = () => store(K.save, save);
+const saveCodex = () => store(K.codex, [...codex]);
+
+/* ---------- 5. 게임 상태 ---------- */
+const timers = { combine: 0, reset: 0, win: 0 };
+function cancelPending() { clearTimeout(timers.combine); clearTimeout(timers.reset); clearTimeout(timers.win); busy = false; slots = [null, null]; }
+let G = null, slots = [null, null], busy = false, paused = false, tutorialOpen = false, screen = 'start';
+let lastTick = performance.now(), lastSave = 0, lastTickSec = -1;
+const newIds = new Set();
+const newRun = mode => ({ mode, found: [], attempts: 0, elapsed: 0, practice: false, manual: {}, hintUses: 0, autoShown: 0, cheat: false, done: false, timeUp: false });
+const M = () => MODES[G.mode];
+const nextRecipe = () => M().recipes.find(r => !G.found.includes(r.r)) || null;
+function timeLevel() {
+  if (!G || G.practice) return 0;
+  const rem = 1 - G.elapsed / M().limit;
+  return rem <= 0.2 ? 3 : rem <= 0.45 ? 2 : rem <= 0.7 ? 1 : 0;
+}
+function hintLevel() { const n = nextRecipe(); return n ? Math.max(timeLevel(), G.manual[n.r] || 0) : 0; }
+const playing = () => !!G && screen === 'game' && !G.done && !(G.timeUp && !G.practice) && !G.practice;
+const locked = () => !G || G.done || (G.timeUp && !G.practice);
+const stepsDone = () => G.found.filter(id => M().recipes.some(r => r.r === id)).length;
+
+/* ---------- 6. 효과음 (Web Audio로 직접 합성, 음원 파일 없음) ---------- */
+const SND = { on: load(K.snd, true) !== false, ctx: null };
+function audio() {
+  try {
+    if (!SND.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SND.ctx = new C(); }
+    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+    return SND.ctx;
+  } catch (e) { return null; }
+}
+function tone(f, t0, dur, type = 'sine', vol = .12, f2) {
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .05);
+}
+const SFX = {
+  place: () => tone(740, 0, .07, 'sine', .05),
+  ok: () => [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * .07, .3, 'triangle', .09)),
+  again: () => { tone(784, 0, .12, 'sine', .06); tone(988, .08, .16, 'sine', .05); },
+  fail: () => { tone(200, 0, .3, 'sawtooth', .05, 110); tone(150, .03, .28, 'square', .025, 90); },
+  hint: () => { tone(1318.5, 0, .4, 'sine', .06); tone(1760, .12, .45, 'sine', .045); },
+  tick: () => tone(1250, 0, .05, 'square', .025),
+  win: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * .09, .8, 'triangle', .085)); [2093, 2637, 3136].forEach((f, i) => tone(f, .65 + i * .08, .6, 'sine', .035)); },
+  over: () => [392, 330, 262, 196].forEach((f, i) => tone(f, i * .17, .4, 'triangle', .08))
+};
+function play(n) { if (SND.on && SFX[n]) try { SFX[n](); } catch (e) {} }
+function renderSound() {
+  $$('.sound-btn').forEach(b => { b.setAttribute('aria-pressed', SND.on ? 'true' : 'false'); const l = b.querySelector('.lbl'); if (l) l.textContent = SND.on ? '효과음 켜짐' : '효과음 꺼짐'; });
+}
+
+/* ---------- 7. 유틸 ---------- */
+const ICO = {
+  bulb: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  ok: '<svg class="t-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>',
+  err: '<svg class="t-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>',
+  info: '<svg class="t-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>',
+  hint: '<svg class="t-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>'
+};
+const SEAL = { bronze: 'I', silver: 'II', gold: 'III' };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmt(ms, up) {
+  const s = Math.max(0, up ? Math.floor(ms / 1000) : Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function disp(id) { const it = ITEMS[id]; return it.cat === 'element' ? `${it.f}(${it.name})` : `${it.name}(${it.f})`; }
+const short = id => ITEMS[id].cat === 'element' ? ITEMS[id].f : ITEMS[id].name;
+const today = () => { const d = new Date(); return `${d.getMonth() + 1}/${d.getDate()}`; };
+// 전구 그림: 브론즈=에디슨 탄소 전구, 실버=텅스텐 백열전구, 골드=LED 전구
+function bulbSVG(kind, lit, extra = '') {
+  const spark = (x, y, sc) => `<path class="spark" transform="translate(${x} ${y}) scale(${sc})" d="M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6z"/>`;
+  const rays = (cx, cy, r, list) => list.map(d => {
+    const t = d * Math.PI / 180, c = Math.cos(t), sn = Math.sin(t), r2 = r + (Math.abs(d) % 60 === 0 ? 20 : 15);
+    return `<line class="ray" x1="${(cx + c * r).toFixed(1)}" y1="${(cy + sn * r).toFixed(1)}" x2="${(cx + c * r2).toFixed(1)}" y2="${(cy + sn * r2).toFixed(1)}"/>`;
+  }).join('');
+  const base = (x, w) => `<rect class="base" x="${x}" y="126" width="${w}" height="10" rx="3"/><rect class="base" x="${x + 2}" y="138" width="${w - 4}" height="9" rx="3"/><rect class="base" x="${x + 4}" y="149" width="${w - 8}" height="7" rx="3"/><path class="tip" d="M${60 - (w - 14) / 2} 158h${w - 14}l-3.5 8h-${w - 21}z"/>`;
+  let body;
+  if (kind === 'bronze') {
+    // 에디슨 탄소 전구: 길쭉한 유리, 꼭대기 배기 꼭지, 머리핀 모양 탄소 필라멘트
+    body = rays(60, 64, 50, [-150, -120, -90, -60, -30, 0, 180]) +
+      `<path class="glass" d="M60 12C41 12 28 36 28 64c0 24 11 39 18 48 3 4 4 8 4 14h20c0-6 1-10 4-14 7-9 18-24 18-48 0-28-13-52-32-52z"/>
+       <path class="glass" d="M55.5 12.5L57.5 3h5l2 9.5" style="stroke-width:3.5"/>
+       <path class="mount" d="M54 126l2-20h8l2 20"/>
+       <line class="stem" x1="56" y1="108" x2="54" y2="88"/><line class="stem" x1="64" y1="108" x2="66" y2="88"/>
+       <path class="fil" d="M54 90C51 40 69 40 66 90"/>` +
+      base(48, 24) + spark(16, 30, .9) + spark(104, 40, .7) + spark(100, 104, .55);
+  } else if (kind === 'silver') {
+    // 텅스텐 백열전구: 둥근 유리, 유리 지지대 위에 가로로 걸린 코일 필라멘트
+    body = rays(60, 56, 62, [-165, -135, -105, -75, -45, -15, 15, 165]) +
+      `<path class="glass" d="M60 7C33 6 13 27 12 55c-1 21 10 31 22 45 6 8 8 13 8 19v7h37v-7c0-7 2-12 9-20 11-13 21-23 21-45C109 27 87 8 60 7z"/>
+       <path class="mount" d="M53 126l2-24h10l2 24"/>
+       <line class="stem" x1="56" y1="104" x2="44" y2="70"/><line class="stem" x1="64" y1="104" x2="76" y2="70"/><line class="stem" x1="60" y1="102" x2="60" y2="66"/>
+       <path class="fil" d="M44 70l3.55-6.5 3.55 6.5 3.55-6.5 3.55 6.5 3.55-6.5 3.55 6.5 3.55-6.5 3.55 6.5"/>` +
+      base(40, 40) + spark(14, 18, 1) + spark(108, 30, .75) + spark(104, 96, .6);
+  } else {
+    // LED 전구: 반투명 돔 + 방열 몸체(줄무늬) + LED 칩 줄
+    body = rays(60, 46, 52, [-165, -135, -105, -75, -45, -15, 15, 165]) +
+      `<path class="dome" d="M20 72C20 37 38 14 60 14s40 23 40 58z"/>
+       ${[34, 47, 60, 73, 86].map(x => `<rect class="led" x="${x - 4}" y="60" width="8" height="7" rx="1.5"/>`).join('')}
+       <path class="body" d="M18 72h84l-14 52H32z"/>
+       <line class="fin" x1="28" y1="86" x2="92" y2="86"/><line class="fin" x1="31" y1="98" x2="89" y2="98"/><line class="fin" x1="34" y1="110" x2="86" y2="110"/>` +
+      base(42, 36) + spark(14, 22, .9) + spark(108, 26, .75) + spark(108, 84, .55);
+  }
+  return `<svg class="bulb k-${kind} ${lit ? 'lit' : ''} ${extra}" viewBox="0 0 120 172" aria-hidden="true"><g filter="url(#crL)">${body}</g></svg>`;
+}
+// opt.static: 실험대 칸 안에 넣을 때 (버튼 안에 버튼이 생기지 않도록 span 사용)
+function tileHTML(id, opt = {}) {
+  const it = ITEMS[id], tag = opt.static ? 'span' : 'button';
+  const attrs = opt.static ? '' : ` data-id="${id}" aria-label="${it.name} ${it.f}" title="${it.name}: ${it.desc[1]}" draggable="false"`;
+  const key = opt.key ? `<span class="key" aria-hidden="true">${opt.key}</span>` : '';
+  if (it.cat === 'element')
+    return `<${tag} class="tile el g-${it.g}"${attrs}><span class="num">${it.num || ''}</span>${key}<span class="sym">${it.f}</span><span class="nm">${it.name}</span></${tag}>`;
+  return `<${tag} class="tile cp ${opt.isNew ? 'new' : ''} ${it.final ? 'final' : ''}"${attrs}>${key}${pic(id)}<span class="fm">${it.f}</span><span class="nm">${it.name}</span></${tag}>`;
+}
+const narrow = () => window.matchMedia && matchMedia('(max-width: 760px)').matches;
+function toast(msg, type = 'info', ms = 3400, html) {
+  const wrap = $('#toasts');
+  if (type === 'disc') $$('.toast.disc', wrap).forEach(t => t.remove());
+  const max = narrow() ? 1 : 3;
+  while (wrap.children.length >= max) wrap.firstChild.remove();
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = html || `${ICO[type] || ICO.info}<div>${esc(clean(msg))}</div>`;
+  wrap.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, ms);
+}
+function discoveryCard(id) {
+  const it = ITEMS[id];
+  toast('', 'disc', 3800, `${pic(id)}<div><b>${it.name}</b><span class="f">${it.f}</span><small>새 물질 발견 · ${it.desc[1]}</small></div>`);
+}
+function shake() { const el = $('#screen-game'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 500); }
+let lastFocus = null;
+function openModal(html, closable = true) {
+  if (!$('#modal').classList.contains('open')) lastFocus = document.activeElement;
+  if (!closable) $('#toasts').innerHTML = '';
+  $('#modalCard').innerHTML = html; const m = $('#modal'); m.classList.add('open'); m.dataset.closable = closable ? '1' : '';
+  $('#modalCard').scrollTop = 0;
+  const f = $('#modalCard .btn.primary') || $('#modalCard button'); if (f) f.focus({ preventScroll: true });
+}
+function closeModal() {
+  $('#modal').classList.remove('open');
+  if (lastFocus && document.contains(lastFocus)) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+}
+const modalOpen = () => $('#modal').classList.contains('open');
+
+/* ---------- 8. 빛 터짐 효과 (전구 완성) ---------- */
+const FX = { cv: null, ctx: null, ps: [], run: false };
+function burst(x, y) {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!FX.cv) { FX.cv = $('#fx'); FX.ctx = FX.cv.getContext('2d'); }
+  const D = Math.min(2, window.devicePixelRatio || 1);
+  FX.cv.width = innerWidth * D; FX.cv.height = innerHeight * D; FX.ctx.setTransform(D, 0, 0, D, 0, 0);
+  for (let i = 0; i < 160; i++) {
+    const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 7;
+    FX.ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 0, max: 50 + Math.random() * 60, r: 1 + Math.random() * 2.6, c: Math.random() < .85 ? `255,${190 + Math.random() * 50 | 0},${90 + Math.random() * 80 | 0}` : '190,225,255' });
+  }
+  FX.flash = 1;
+  if (!FX.run) { FX.run = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop() {
+  const c = FX.ctx, W = innerWidth, H = innerHeight;
+  c.clearRect(0, 0, W, H);
+  if (FX.flash > 0) { c.fillStyle = `rgba(255,230,170,${FX.flash * .25})`; c.fillRect(0, 0, W, H); FX.flash -= .05; }
+  c.globalCompositeOperation = 'lighter';
+  FX.ps = FX.ps.filter(p => p.life < p.max);
+  for (const p of FX.ps) {
+    p.life++; p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .985;
+    const a = 1 - p.life / p.max;
+    c.fillStyle = `rgba(${p.c},${a})`; c.beginPath(); c.arc(p.x, p.y, p.r * (0.6 + a), 0, 7); c.fill();
+  }
+  c.globalCompositeOperation = 'source-over';
+  if (FX.ps.length || FX.flash > 0) requestAnimationFrame(fxLoop); else { FX.run = false; c.clearRect(0, 0, W, H); }
+}
+
+/* ---------- 9. 화면 전환 ---------- */
+function show(name) {
+  screen = name;
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+  window.scrollTo(0, 0);
+}
+const GRADE_RANK = { S: 3, A: 2, B: 1 };
+const sortRec = (a, b) => (GRADE_RANK[b.g] - GRADE_RANK[a.g]) || (a.ms - b.ms) || (a.at - b.at);
+function renderStart() {
+  $('#heroBulb').innerHTML = bulbSVG('silver', true);
+  document.body.dataset.mode = '';
+  $('#modeCards').innerHTML = Object.values(MODES).map(m => {
+    const rec = (records[m.id] || []).slice(0, 3);
+    return `<article class="mode-card m-${m.id}">
+      <div class="mc-top"><span class="seal" aria-hidden="true">${SEAL[m.id]}</span><div><h2>${m.name}</h2>
+        <div class="diff">난이도 <b>${m.diff}</b> · 제한 ${m.limit / 60000}분 · ${m.recipes.length}단계</div></div></div>
+      <div class="mc-bulb">${bulbSVG(m.id, false)}</div>
+      <h3>${m.title}</h3><p>${m.principle}</p>
+      <div class="chips" aria-label="사용하는 원소">${m.elements.map(e => `<span>${ITEMS[e].f}</span>`).join('')}</div>
+      <div class="records">${rec.length
+        ? `오늘 이 화면 기록<ol>${rec.map((r, i) => `<li><span>${i + 1}위</span><b>${r.g}</b><span>${fmt(r.ms, true)} · ${r.at}회</span><span>${r.d || ''}</span></li>`).join('')}</ol>`
+        : '아직 완성한 기록이 없어요. 첫 기록의 주인공이 되어 보세요!'}</div>
+      <div class="mc-btns"><button class="btn primary" data-act="new" data-mode="${m.id}">도전 시작</button></div>
+    </article>`;
+  }).join('');
+  renderSound();
+}
+function goStart() { cancelPending(); dragCancel(); closeModal(); $('#cheat').hidden = true; paused = false; G = null; renderStart(); show('start'); }
+
+function startMode(mode, again) {
+  if (!again) lessons = new Set();
+  save.modes = {}; // 모드를 바꾸거나 처음으로 돌아가면 진행 상황은 버림
+  save.modes[mode] = newRun(mode);
+  G = save.modes[mode];
+  G.autoShown = Math.max(G.autoShown || 0, timeLevel());
+  persist();
+  cancelPending(); paused = false; newIds.clear(); lastTickSec = -1; dragCancel();
+  document.body.dataset.mode = mode;
+  $('#btnPause').textContent = '타이머 일시정지';
+  closeModal(); show('game'); renderAll();
+  lastTick = performance.now();
+  if (G.timeUp && !G.practice) { showTimeOver(); return; }
+  if (!again) { showTutorial(); return; } // 새 체험자마다 30초 안내
+  toast(`${M().title} 실험 시작! 제한 시간 ${M().limit / 60000}분`, 'info', 2600);
+}
+function showTutorial() {
+  tutorialOpen = true;
+  openModal(`<h2>실험 시작 전에, 30초 안내</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>재료 두 개를 실험대에</b><br><span class="muted">재료함의 원소를 A·B 칸으로 끌어 놓거나 눌러서 넣으면 바로 반응해요.</span></div></li>
+      <li><span class="n">2</span><div><b>위의 '지금 만들 것'을 보세요</b><br><span class="muted">실험대 아래 제작 순서대로 하나씩 만들면 전구가 완성돼요. 만든 물질은 몇 번이든 다시 써요.</span></div></li>
+      <li><span class="n">3</span><div><b>막히면 힌트</b><br><span class="muted">시간이 지나면 힌트가 저절로 열리고, 힌트 버튼으로 미리 볼 수도 있어요. 틀려도 과학 원리를 알려 줘요!</span></div></li>
+    </ol>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">타이머는 이 안내를 닫으면 시작돼요.</p>
+    <div class="modal-actions"><button class="btn primary" data-act="tutDone">실험 시작</button></div>`, false);
+}
+
+/* ---------- 10. 그리기 ---------- */
+function renderAll() {
+  const m = M();
+  $('#modeBadge').innerHTML = `<i></i>${m.name} · ${m.title}`;
+  $('#goalText').innerHTML = `${pic(m.final)}목표 · ${ITEMS[m.final].name}`;
+  renderTimer(); renderHint(); renderSlots(); renderInventory(); renderProgress(); renderLog();
+  $('#attempts').textContent = G.attempts;
+  const rb = $('#resultBox');
+  if (G.done) { rb.className = 'result win'; rb.innerHTML = bulbSVG(G.mode, true); } else { rb.className = 'result'; rb.textContent = '?'; }
+}
+function renderTimer() {
+  const m = M(), t = $('#timer');
+  if (G.practice) {
+    $('#timerLabel').textContent = paused ? '일시정지' : '연습 모드 · 경과';
+    $('#timerVal').textContent = fmt(G.elapsed, true);
+    t.className = 'timer practice' + (paused ? ' paused' : '');
+    return;
+  }
+  const rem = Math.max(0, m.limit - G.elapsed);
+  $('#timerLabel').textContent = paused || tutorialOpen ? '일시정지' : '남은 시간';
+  $('#timerVal').textContent = fmt(rem);
+  t.className = 'timer' + (rem <= 30000 && !G.done && !G.timeUp ? ' danger' : '') + (paused ? ' paused' : '');
+}
+function renderHint() {
+  const b = $('#hintBanner'), n = nextRecipe(), lv = hintLevel(), tl = timeLevel(), m = M();
+  b.className = 'hint-banner lv' + lv;
+  let text;
+  if (!n || G.done) text = `<span class="lbl">실험 성공</span><b class="goal">${m.title} 완성!</b>`;
+  else {
+    const goal = `<span class="lbl">지금 만들 것 · ${stepsDone() + 1}단계</span><b class="goal">${ITEMS[n.r].name}</b>`;
+    if (lv === 0) text = `${goal}<small>어떤 재료 두 개를 합치면 될지 생각해 보세요. 막히면 힌트 버튼을 눌러요.</small>`;
+    else if (lv === 1) text = `${goal}<div class="hl"><span class="htag">힌트 1</span>${n.h1}</div>`;
+    else if (lv === 2) text = `${goal}<div class="hl"><span class="htag">힌트 2</span>${n.h2}</div><small>${n.h1}</small>`;
+    else text = `${goal}<div class="hl"><span class="htag key">정답</span><span class="formula">${disp(n.a)} + ${disp(n.b)}</span></div>`;
+  }
+  const steps = G.practice ? '<span>연습 모드: 힌트 버튼만 사용</span>'
+    : `<span>자동 힌트</span>${[70, 45, 20].map((p, i) => `<span class="${tl > i ? 'on' : ''}"><i></i>${p}%</span>`).join('')}`;
+  b.innerHTML = `<div class="lamp" aria-hidden="true">${ICO.bulb}</div><div class="h-text">${text}</div><div class="h-steps" title="남은 시간 비율에 따라 힌트가 저절로 열려요">${steps}</div>`;
+  const btn = $('#btnHint');
+  btn.innerHTML = ICO.bulb + (lv >= 3 ? ' 힌트 <span class="hide-m">모두 </span>공개' : ` 힌트<span class="hide-m"> 보기</span> (${lv}/3)`);
+  btn.disabled = lv >= 3 || !n || locked();
+}
+function renderSlots() {
+  $$('.slot').forEach((s, i) => {
+    const id = slots[i];
+    s.classList.toggle('filled', !!id);
+    s.innerHTML = id ? tileHTML(id, { static: true }) : (i ? 'B' : 'A');
+    s.setAttribute('aria-label', `재료 ${i ? 'B' : 'A'} 칸${id ? ': ' + ITEMS[id].name + ' (누르면 비워요)' : ''}`);
+  });
+}
+function renderInventory() {
+  const m = M(); let k = 0;
+  const key = () => (++k <= 9 ? String(k) : '');
+  $('#invElements').innerHTML = m.elements.map(e => tileHTML(e, { key: key() })).join('');
+  $('#invFound').innerHTML = G.found.length
+    ? G.found.map(id => tileHTML(id, { isNew: newIds.has(id), key: key() })).join('')
+    : '<p class="empty-note">아직 발견한 물질이 없어요. 원소 두 개를 실험대에 올려 보세요.</p>';
+  $('#invCount').textContent = `원소 ${m.elements.length}종 · 발견 ${G.found.length}종`;
+}
+function renderProgress() {
+  const m = M(), n = stepsDone();
+  $('#progText').textContent = `${n} / ${m.recipes.length}단계`;
+  $('#progBar').style.width = (n / m.recipes.length * 100) + '%';
+}
+function renderLog() {
+  const m = M(), n = nextRecipe();
+  $('#log').innerHTML = m.recipes.map((r, i) => {
+    const it = ITEMS[r.r], no = `<span class="no">${i + 1}</span>`;
+    if (G.found.includes(r.r)) return `<li class="done"><i class="mk"></i>${no}${pic(r.r)}<b>${it.name}</b><small>${short(r.a)} + ${short(r.b)}</small></li>`;
+    if (n && n.r === r.r && !G.done) return `<li class="now"><i class="mk"></i>${no}<b>${it.name}</b><small>지금 만들 차례</small></li>`;
+    return `<li class="todo"><i class="mk"></i>${no}${it.name}</li>`;
+  }).join('');
+  const log = $('#log'), now = $('#log .now');
+  if (now) log.scrollTop = Math.max(0, now.offsetTop - log.offsetTop - 60);
+}
+
+/* ---------- 11. 조합 ---------- */
+function setSlot(i, id) {
+  if (busy || locked() || tutorialOpen) return;
+  slots[i] = id; play('place');
+  if (newIds.delete(id)) renderInventory();
+  renderSlots();
+  if (slots[0] && slots[1]) { busy = true; timers.combine = setTimeout(combine, 260); }
+}
+function placeNext(id) {
+  if (busy || locked() || tutorialOpen) return;
+  const i = !slots[0] ? 0 : !slots[1] ? 1 : -1;
+  if (i >= 0) setSlot(i, id);
+}
+function combine() {
+  const [a, b] = slots;
+  if (!G || locked() || screen !== 'game' || !a || !b) { busy = false; slots = [null, null]; renderSlots(); return; }
+  const m = M(), rec = m.map[key(a, b)], box = $('#resultBox');
+  G.attempts++;
+  let won = false;
+  if (rec) {
+    const it = ITEMS[rec.r];
+    box.innerHTML = rec.r === m.final ? bulbSVG(G.mode, true) : tileHTML(rec.r, { static: true });
+    if (G.found.includes(rec.r)) {
+      box.className = 'result again'; play('again');
+      toast(`이미 발견한 물질이에요: ${it.name}`, 'info', 2200);
+    } else {
+      G.found.push(rec.r); newIds.add(rec.r);
+      codex.add(rec.r); saveCodex();
+      box.className = 'result ok';
+      if (rec.r === m.final) { won = true; G.done = true; box.className = 'result win'; }
+      else { play('ok'); discoveryCard(rec.r); }
+    }
+  } else {
+    box.className = 'result fail'; box.textContent = '✕';
+    const k = key(a, b);
+    if (WRONG[k] && !lessons.has(k)) { lessons.add(k); store(K.les, [...lessons]); }
+    shake(); play('fail'); toast(wrongMsg(a, b), 'err', 4800);
+    if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {}
+  }
+  persist();
+  $('#attempts').textContent = G.attempts;
+  renderInventory(); renderProgress(); renderHint(); renderLog();
+  if (won) {
+    renderTimer(); play('win');
+    const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+    timers.win = setTimeout(win, 1500);
+  }
+  timers.reset = setTimeout(() => {
+    slots = [null, null]; renderSlots(); busy = false;
+    if (G && !G.done) { box.className = 'result'; box.textContent = '?'; }
+  }, won ? 600 : 950);
+}
+
+/* ---------- 12. 결과 · 타임 오버 ---------- */
+function gradeOf() {
+  if (G.practice) return 'P';
+  const m = M(), rem = (m.limit - G.elapsed) / m.limit, steps = m.recipes.length;
+  if (rem >= 0.4 && G.attempts <= Math.ceil(steps * 1.6)) return 'S';
+  if (rem >= 0.15 && G.attempts <= steps * 3) return 'A';
+  return 'B';
+}
+function win() {
+  if (!G || screen !== 'game' || !G.done) return;
+  const m = M(), g = gradeOf(), it = ITEMS[m.final];
+  const colors = { S: '#b3261e', A: '#1f4fa8', B: '#2f6b32', P: '#6b5c3e' };
+  let rank = 0;
+  if (g !== 'P' && !G.cheat) {
+    const list = records[m.id] || [], entry = { g, ms: Math.round(G.elapsed), at: G.attempts, d: today() };
+    list.push(entry); list.sort(sortRec); records[m.id] = list.slice(0, 5); store(K.rec, records);
+    const idx = records[m.id].indexOf(entry); rank = idx >= 0 ? idx + 1 : 0;
+  }
+  persist();
+  const d = new Date();
+  const no = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+  const gradeTxt = { S: '탁월', A: '우수', B: '성공', P: '연습' }[g];
+  openModal(`
+    <div class="report">
+      <div class="report-head"><span>과학 실험 결과 보고서</span><span>No. LUX-${no}</span></div>
+      <div class="stamp" style="--sc:${colors[g]}"><b>${g === 'P' ? '연습' : g}</b><small>${gradeTxt}</small></div>
+      <h2>${m.title}</h2>
+      <div class="sub">${m.name} · ${m.principle}</div>
+      <div class="report-body">
+        <div class="bulbbox">${bulbSVG(m.id, true)}</div>
+        <table>
+          <tr><td>남은 시간</td><td>${G.practice ? '연습 모드' : fmt(m.limit - G.elapsed)}</td></tr>
+          <tr><td>클리어 소요 시간</td><td>${fmt(G.elapsed, true)}</td></tr>
+          <tr><td>총 시도 횟수</td><td>${G.attempts}회</td></tr>
+          <tr><td>완성한 조합 단계</td><td>${m.recipes.length}단계</td></tr>
+          <tr><td>힌트 버튼 사용</td><td>${G.hintUses}회</td></tr>
+          <tr><td>달성 등급</td><td>${g === 'P' ? '연습 완료' : g + ' 등급'}${G.cheat ? ' (시연)' : ''}${rank ? `<span class="rank">오늘 ${rank}위</span>` : ''}</td></tr>
+        </table>
+      </div>
+      <div class="report-card">${pic(m.final)}<div><b>도감 카드 · ${it.name}</b><p>${it.desc[0]}<br>${it.desc[1]}</p></div></div>
+      <div class="conclusion"><b>실험 결론</b> · 기본 원소 ${m.elements.length}종에서 출발해 ${m.recipes.length}단계의 반응과 공정을 거쳐, 전기 에너지를 빛에너지로 바꾸는 전구를 완성했다.</div>
+    </div>
+    <p class="grade-note">등급 기준 · S: 시간 40% 이상 남김 + 시도 ${Math.ceil(m.recipes.length * 1.6)}회 이하 / A: 시간 15% 이상 + 시도 ${m.recipes.length * 3}회 이하 / B: 완성</p>
+    <div class="modal-actions">
+      <button class="btn primary" data-act="retry" data-mode="${m.id}">다시 도전</button>
+      <button class="btn" data-act="toStart">다른 모드 선택</button>
+      <button class="btn ghost" data-act="codex">도감 보기</button>
+    </div>`, false);
+}
+function showTimeOver() {
+  const m = M(), n = nextRecipe();
+  openModal(`
+    <div class="fail-bulb">${bulbSVG(m.id, false, 'broken')}</div>
+    <h2 class="center">타임 오버! 실험 실패</h2>
+    <p class="center muted">${m.recipes.length}단계 중 <b style="color:var(--text)">${stepsDone()}단계</b>까지 진행했어요.</p>
+    ${n ? `<p class="center" style="font-size:14px">다음에 필요했던 조합 · <span class="formula">${disp(n.a)} + ${disp(n.b)} → ${ITEMS[n.r].name}</span></p>` : ''}
+    <div class="modal-actions">
+      <button class="btn primary" data-act="retry" data-mode="${m.id}">다시 도전하기</button>
+      <button class="btn" data-act="practice">시간 무제한 연습 모드로 이어하기</button>
+      <button class="btn ghost" data-act="toStart">모드 선택</button>
+    </div>`, false);
+}
+
+/* ---------- 13. 도감 · 실패 노트 ---------- */
+const ELEMENT_LIST = ['H', 'B', 'C', 'O', 'Si', 'P', 'Ar', 'Cu', 'W', 'E'];
+function codexList() { const s = []; Object.values(MODES).forEach(m => m.recipes.forEach(r => { if (!s.includes(r.r)) s.push(r.r); })); return s; }
+function openCodex(tab = 'items') {
+  const list = codexList();
+  const seg = `<div class="seg" role="tablist"><button role="tab" data-act="codexTab" data-tab="items" aria-selected="${tab === 'items'}">물질 도감 ${list.length}종</button><button role="tab" data-act="codexTab" data-tab="lessons" aria-selected="${tab === 'lessons'}">이번 실패 노트 ${lessons.size}</button></div>`;
+  let body;
+  if (tab === 'items') {
+    const byMode = Object.values(MODES).map(m => {
+      const ids = m.recipes.map(r => r.r).filter((id, i, a) => a.indexOf(id) === i);
+      return `<div class="cx-sec">${m.name} · ${m.title}</div><div class="cx-grid">${ids.map(id => {
+        const ok = codex.has(id), it = ITEMS[id];
+        return ok ? `<button class="cx-card" data-act="cxItem" data-id="${id}">${pic(id)}<b>${it.name}</b><small>${it.f}</small></button>`
+          : `<div class="cx-card locked" aria-label="미발견"><span class="q">?</span><b>미발견</b><small>&nbsp;</small></div>`;
+      }).join('')}</div>`;
+    }).join('');
+    body = `<div class="cx-sec">기초 원소 · 에너지원</div><div class="cx-grid">${ELEMENT_LIST.map(id => `<button class="cx-card" data-act="cxItem" data-id="${id}"><span class="sym">${ITEMS[id].f}</span><b>${ITEMS[id].name}</b><small>${ITEMS[id].num ? '원자 번호 ' + ITEMS[id].num : '에너지원'}</small></button>`).join('')}</div>${byMode}`;
+  } else {
+    const ls = [...lessons];
+    body = ls.length
+      ? `<p class="muted" style="font-size:13px;margin:6px 0 0">틀린 조합에서 배운 과학 원리예요. 실패도 실험의 일부!</p><ul class="lessons">${ls.map(k => { const [a, b] = k.split('+'); return `<li><small>${disp(a)} + ${disp(b)}</small>${esc(clean(WRONG[k]))}</li>`; }).join('')}</ul>`
+      : '<p class="muted" style="margin-top:12px">아직 기록된 실패가 없어요. 엉뚱한 조합을 시도하면 왜 안 되는지 여기에 모여요.</p>';
+  }
+  openModal(`<h2>과학 도감</h2>${seg}${body}<div class="modal-actions"><button class="btn" data-act="close">닫기</button></div>`);
+}
+function openCodexItem(id) {
+  const it = ITEMS[id], how = [];
+  Object.values(MODES).forEach(m => m.recipes.forEach(r => { if (r.r === id) how.push(`${disp(r.a)} + ${disp(r.b)} (${m.name})`); }));
+  const head = it.final ? bulbSVG(it.final, true) : it.cat === 'element' ? `<div class="big">${it.f}</div>` : pic(id);
+  openModal(`
+    <button class="btn sm ghost" data-act="codex">← 도감 목록</button>
+    <div class="cx-detail">
+      ${head}
+      <h3>${it.name}</h3><div class="f">${it.f}</div>
+      <ul><li>${it.desc[0]}</li><li>${it.desc[1]}</li></ul>
+      <div class="cx-how">${!how.length ? '기초 재료라서 실험대에 바로 쓸 수 있어요.'
+        : playing() ? '만드는 법은 게임 중에는 가려져요. 막히면 힌트 버튼을 써 보세요!'
+        : '만드는 법 · ' + [...new Set(how)].join(' / ')}</div>
+    </div>
+    <div class="modal-actions"><button class="btn" data-act="close">닫기</button></div>`);
+}
+function openHow() {
+  openModal(`
+    <h2>게임 방법</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div>도전할 <b>전구 미션</b>(브론즈·실버·골드)을 골라요. 모드마다 제한 시간이 달라요.</div></li>
+      <li><span class="n">2</span><div>재료함의 원소를 실험대 <b>A·B 칸</b>에 넣으면 바로 반응해요.<br><span class="muted">PC: 끌어 놓기 또는 클릭 · 휴대폰: 누르기 또는 길게 눌러 끌기</span></div></li>
+      <li><span class="n">3</span><div>위의 <b>지금 만들 것</b>과 실험대 아래 <b>제작 순서</b>를 따라 하나씩 만들어요. 만든 물질은 몇 번이든 다시 써요.</div></li>
+      <li><span class="n">4</span><div>틀린 조합을 하면 화면이 흔들리며 <b>왜 안 되는지</b> 알려 줘요. 도감의 <b>실패 노트</b>에 모여요. 도감에서는 모든 물질의 화학식과 원리를 미리 볼 수 있어요.</div></li>
+      <li><span class="n">5</span><div>남은 시간이 <b>70% · 45% · 20%</b>가 되면 힌트가 저절로 1→2→3단계 열려요.</div></li>
+    </ol>
+    <p style="font-size:13.5px;margin:14px 0 0">키보드 단축키 · <span class="kbd">1</span>~<span class="kbd">9</span> 재료 넣기 · <span class="kbd">H</span> 힌트 · <span class="kbd">Esc</span> 실험대 비우기</p>
+    <p class="muted" style="font-size:13px">이 게임은 로그인·이름·학번을 받지 않고, 아무것도 저장하지 않아요. 여러 명이 번갈아 해도 매번 처음부터 시작해요. 오늘 기록은 이 화면을 새로고침하면 사라져요.</p>
+    <div class="modal-actions"><button class="btn primary" data-act="close">알겠어요</button></div>`);
+}
+
+/* ---------- 14. 이벤트 ---------- */
+const ACTS = {
+  new: t => startMode(t.dataset.mode, false),
+  retry: t => startMode(t.dataset.mode, true),
+  toStart: () => {
+    if (G && screen === 'game' && !G.done && !(G.timeUp && !G.practice) && (G.attempts > 0 || G.elapsed > 3000) && !modalOpen())
+      openModal(`<h2>실험을 그만둘까요?</h2><p>지금까지 만든 물질과 시간 기록은 사라져요. 다음 사람이 처음부터 할 수 있어요.</p>
+        <div class="modal-actions"><button class="btn primary" data-act="toStartYes">그만두고 처음으로</button><button class="btn ghost" data-act="close">계속 실험하기</button></div>`);
+    else goStart();
+  },
+  toStartYes: () => goStart(),
+  practice: () => { G.practice = true; G.timeUp = true; paused = false; persist(); closeModal(); renderAll(); toast('연습 모드! 시간 제한 없이 이어서 실험하세요.', 'info'); },
+  codex: () => openCodex('items'),
+  codexTab: t => openCodex(t.dataset.tab),
+  cxItem: t => openCodexItem(t.dataset.id),
+  how: () => openHow(),
+  close: () => closeModal(),
+  tutDone: () => { store(K.tut, true); tutorialOpen = false; lastTick = performance.now(); closeModal(); renderTimer(); toast(`${M().title} 실험 시작!`, 'info', 2200); },
+  sound: () => { SND.on = !SND.on; store(K.snd, SND.on); renderSound(); if (SND.on) play('ok'); },
+  fullscreen: () => {
+    const d = document, el = d.documentElement;
+    try {
+      if (d.fullscreenElement) d.exitFullscreen();
+      else (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => toast('이 화면에서는 전체 화면을 쓸 수 없어요. 브라우저의 전체 화면 기능(F11)을 써 주세요.', 'info'));
+    } catch (e) { toast('이 화면에서는 전체 화면을 쓸 수 없어요.', 'info'); }
+  },
+  cheatNear: () => {
+    if (!G || G.done) return;
+    const m = M();
+    m.recipes.forEach(r => { if (r.r !== m.final && !G.found.includes(r.r)) { G.found.push(r.r); codex.add(r.r); } });
+    if (G.timeUp && !G.practice) { G.practice = true; closeModal(); }
+    if (tutorialOpen) { tutorialOpen = false; store(K.tut, true); closeModal(); }
+    G.cheat = true; saveCodex(); persist(); renderAll();
+    toast('시연 세팅 완료! 마지막 조합만 남았어요.', 'hint');
+  },
+  cheatPause: () => {
+    paused = !paused; lastTick = performance.now();
+    $('#btnPause').textContent = paused ? '타이머 재개' : '타이머 일시정지';
+    renderTimer(); toast(paused ? '타이머를 멈췄어요.' : '타이머를 다시 시작했어요.', 'info', 1500);
+  },
+  cheatClose: () => { $('#cheat').hidden = true; }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (t && ACTS[t.dataset.act]) ACTS[t.dataset.act](t);
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && $('#modal').dataset.closable) closeModal(); });
+
+let suppressClick = false;
+$('.inventory').addEventListener('click', e => {
+  const tile = e.target.closest('.tile[data-id]');
+  if (!tile || suppressClick) return;
+  placeNext(tile.dataset.id);
+});
+$$('.slot').forEach(s => s.addEventListener('click', () => { if (busy || !slots[+s.dataset.slot]) return; slots[+s.dataset.slot] = null; renderSlots(); }));
+$('#btnClear').addEventListener('click', () => { if (busy) return; slots = [null, null]; renderSlots(); });
+function useHint() {
+  const n = nextRecipe(); if (!n || locked() || tutorialOpen) return;
+  const lv = hintLevel(); if (lv >= 3) return;
+  G.manual[n.r] = lv + 1; G.hintUses++; persist(); renderHint(); play('hint');
+  const b = $('#hintBanner'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+}
+$('#btnHint').addEventListener('click', useHint);
+
+// 키보드
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (modalOpen()) { if (e.key === 'Escape' && $('#modal').dataset.closable) closeModal(); return; }
+  if (screen !== 'game' || !G || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { if (!busy) { slots = [null, null]; renderSlots(); } return; }
+  if (e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') { useHint(); return; }
+  if (/^[1-9]$/.test(e.key)) {
+    const tiles = $$('.inventory .tile[data-id]'), t = tiles[+e.key - 1];
+    if (t) { e.preventDefault(); placeNext(t.dataset.id); }
+  }
+});
+
+// 로고 3연속 클릭 → 시연용 패널
+let logoClicks = [];
+$('#logo').addEventListener('click', () => {
+  const now = Date.now();
+  logoClicks = logoClicks.filter(t => now - t < 900); logoClicks.push(now);
+  if (logoClicks.length >= 3) { logoClicks = []; const c = $('#cheat'); c.hidden = !c.hidden; }
+});
+
+/* ---------- 15. 끌어 놓기 (마우스: Pointer / 터치: 길게 누르기) ---------- */
+let drag = null;
+const ghost = $('#ghost');
+function dragStartVisual(x, y) {
+  ghost.innerHTML = tileHTML(drag.id, { static: true }); ghost.style.display = 'block';
+  document.body.classList.add('dragging'); dragMove(x, y);
+}
+function dragMove(x, y) {
+  ghost.style.left = x + 'px'; ghost.style.top = y + 'px';
+  const el = document.elementFromPoint(x, y);
+  $$('.slot').forEach(s => s.classList.toggle('over', !!el && s.contains(el)));
+}
+function dragEnd(x, y) {
+  ghost.style.display = 'none'; document.body.classList.remove('dragging');
+  $$('.slot').forEach(s => s.classList.remove('over'));
+  const el = document.elementFromPoint(x, y), id = drag.id, moved = Math.hypot(x - drag.x0, y - drag.y0);
+  drag = null;
+  if (el && el.closest('.slot')) setSlot(+el.closest('.slot').dataset.slot, id);
+  else if ((el && el.closest('.bench')) || moved < 12) placeNext(id);
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
+}
+function dragCancel() {
+  ghost.style.display = 'none'; document.body.classList.remove('dragging');
+  $$('.slot').forEach(s => s.classList.remove('over'));
+  if (drag) clearTimeout(drag.timer); drag = null;
+}
+const inv = $('.inventory');
+inv.addEventListener('dragstart', e => e.preventDefault());
+inv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch' || e.button !== 0) return;
+  const t = e.target.closest('.tile[data-id]'); if (!t || locked()) return;
+  drag = { id: t.dataset.id, x0: e.clientX, y0: e.clientY, active: false, mouse: true };
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || !drag.mouse) return;
+  if (!drag.active) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.active = true; dragStartVisual(e.clientX, e.clientY); } }
+  else dragMove(e.clientX, e.clientY);
+});
+window.addEventListener('pointerup', e => {
+  if (!drag || !drag.mouse) return;
+  if (drag.active) dragEnd(e.clientX, e.clientY); else drag = null;
+});
+window.addEventListener('blur', dragCancel);
+inv.addEventListener('touchstart', e => {
+  const t = e.target.closest('.tile[data-id]'); if (!t || e.touches.length > 1 || locked()) return;
+  const p = e.touches[0];
+  drag = { id: t.dataset.id, x0: p.clientX, y0: p.clientY, x: p.clientX, y: p.clientY, active: false, touch: true };
+  drag.timer = setTimeout(() => {
+    if (drag && drag.touch && !drag.active) { drag.active = true; dragStartVisual(drag.x, drag.y); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} }
+  }, 200);
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!drag || !drag.touch) return;
+  const p = e.touches[0]; drag.x = p.clientX; drag.y = p.clientY;
+  if (drag.active) { e.preventDefault(); dragMove(drag.x, drag.y); }
+  else if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 10) { clearTimeout(drag.timer); drag = null; }
+}, { passive: false });
+document.addEventListener('touchend', e => {
+  if (!drag || !drag.touch) return;
+  clearTimeout(drag.timer);
+  if (drag.active) { e.preventDefault(); dragEnd(drag.x, drag.y); } else drag = null;
+}, { passive: false });
+document.addEventListener('touchcancel', dragCancel);
+inv.addEventListener('contextmenu', e => { if (e.target.closest('.tile')) e.preventDefault(); });
+
+/* ---------- 16. 타이머 ---------- */
+function tick() {
+  const now = performance.now(), dt = now - lastTick; lastTick = now;
+  // 다른 탭을 보고 있거나, 안내 창·일시정지 중이면 시간이 흐르지 않음
+  if (!G || screen !== 'game' || paused || tutorialOpen || document.hidden || G.done || (G.timeUp && !G.practice)) return;
+  G.elapsed += Math.min(dt, 1000);
+  const m = M();
+  if (!G.practice && G.elapsed >= m.limit) {
+    G.elapsed = m.limit; G.timeUp = true; persist();
+    cancelPending(); renderTimer(); renderHint(); dragCancel(); renderSlots(); play('over'); showTimeOver(); return;
+  }
+  renderTimer();
+  if (!G.practice) {
+    const remSec = Math.ceil((m.limit - G.elapsed) / 1000);
+    if (remSec <= 10 && remSec !== lastTickSec) { lastTickSec = remSec; play('tick'); }
+  }
+  const tl = timeLevel();
+  if (tl > (G.autoShown || 0)) {
+    G.autoShown = tl; renderHint(); play('hint');
+    const b = $('#hintBanner'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+    toast(`남은 시간 ${[0, 70, 45, 20][tl]}% · 힌트 ${tl}단계가 저절로 열렸어요.`, 'hint');
+  }
+  if (now - lastSave > 1000) { lastSave = now; persist(); }
+}
+setInterval(tick, 200);
+document.addEventListener('visibilitychange', () => { lastTick = performance.now(); if (G) persist(); });
+window.addEventListener('pagehide', () => { if (G) persist(); });
+/* ---------- 17. 배경: 분필 낙서 (Canvas, 외부 이미지 없음) ---------- */
+(function chalk() {
+  const cv = $('#bg'), ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
+  const seeded = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const CH = '244,241,232', YE = '245,228,0';
+  function draw() {
+    const D = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight, m = Math.min(W, H), R = seeded(7);
+    cv.width = W * D; cv.height = H * D; ctx.setTransform(D, 0, 0, D, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const j = v => v + (R() - .5) * 2.4;
+    const path = (pts, col, a, w) => { for (let p = 0; p < 2; p++) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(j(x), j(y)) : ctx.moveTo(j(x), j(y))); ctx.strokeStyle = `rgba(${col},${a * (p ? .55 : 1)})`; ctx.lineWidth = w; ctx.stroke(); } };
+    const hex = (x, y, r) => { const pts = []; for (let i = 0; i <= 6; i++) { const t = Math.PI / 3 * i + Math.PI / 6; pts.push([x + r * Math.cos(t), y + r * Math.sin(t)]); } path(pts, CH, .08, 2); };
+    const r0 = Math.max(26, m * .05), dx = r0 * Math.sqrt(3);
+    [[.05, .22], [.9, .74]].forEach(([fx, fy]) => { const x = W * fx, y = H * fy; hex(x, y, r0); hex(x + dx, y, r0); hex(x + dx / 2, y + r0 * 1.5, r0); });
+    const ell = (x, y, rx, ry, rot) => { const pts = []; for (let i = 0; i <= 44; i++) { const t = i / 44 * Math.PI * 2, ex = rx * Math.cos(t), ey = ry * Math.sin(t); pts.push([x + ex * Math.cos(rot) - ey * Math.sin(rot), y + ex * Math.sin(rot) + ey * Math.cos(rot)]); } path(pts, CH, .08, 2); };
+    const atom = (x, y, r) => { for (let i = 0; i < 3; i++) ell(x, y, r, r * .34, Math.PI / 3 * i); ctx.fillStyle = `rgba(${YE},.55)`; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); };
+    atom(W * .88, H * .16, m * .09); atom(W * .1, H * .86, m * .07);
+    const star = (x, y, s) => { for (let i = 0; i < 3; i++) { const a = Math.PI / 3 * i + R(); path([[x - Math.cos(a) * s, y - Math.sin(a) * s], [x + Math.cos(a) * s, y + Math.sin(a) * s]], YE, .5, 2.6); } };
+    for (let i = 0; i < 4; i++) star(R() * W, R() * H, 4 + R() * 4);
+    ctx.font = `400 ${Math.round(Math.max(16, m * .026))}px Jua, sans-serif`;
+    ['H₂O', 'SiO₂', 'W 3,422°C', 'E = hν', 'p | n', '2H₂ + O₂ → 2H₂O'].forEach((t, i) => {
+      ctx.save(); ctx.translate(R() * W * .88 + W * .03, R() * H * .86 + H * .08); ctx.rotate((R() - .5) * .2);
+      ctx.fillStyle = `rgba(${i % 3 ? CH : YE},${i % 3 ? .09 : .18})`; ctx.fillText(t, 0, 0); ctx.restore();
+    });
+  }
+  let rt, lastW = innerWidth;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 2 || true) { lastW = innerWidth; draw(); } }, 150); });
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+
+renderStart();
+</script>
+</body>
+</html>
